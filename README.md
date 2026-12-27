@@ -84,7 +84,9 @@ Screenshots of the launched marketplace live in [`docs/screenshots`](docs/screen
 | --- | --- |
 | ![Live auctions](docs/screenshots/auctions.png) | ![Certificate verifier](docs/screenshots/verify.png) |
 
-![Creator studio](docs/screenshots/studio.png)
+| Agent access | Creator studio |
+| --- | --- |
+| ![Agent access and manifest](docs/screenshots/agents.png) | ![Creator studio](docs/screenshots/studio.png) |
 
 *Screenshots captured from the deployed marketplace on Unicity testnet2.*
 
