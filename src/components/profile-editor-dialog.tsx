@@ -132,7 +132,7 @@ export function ProfileEditorDialog({
     <Dialog open={open} onOpenChange={(next) => { if (!saving) onOpenChange(next); }}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>{mode === "onboarding" ? "Set up your studio profile" : "Edit profile"}</DialogTitle>
+          <DialogTitle>{mode === "onboarding" ? "Set up your profile" : "Edit profile"}</DialogTitle>
           <DialogDescription>
             {mode === "onboarding"
               ? "Choose how collectors will recognize you across the marketplace. You can change every detail later from your profile."

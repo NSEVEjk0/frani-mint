@@ -43,9 +43,9 @@ export default async function AuctionsPage() {
       <div className="mb-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
           <p className="eyebrow mb-4">Live auctions</p>
-          <h1 className="display text-[2.7rem] leading-[1.02] text-foreground sm:text-[4rem]">
-            The clock is part
-            <br className="hidden sm:block" /> of the artwork.
+          <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
+            Bid on timed auctions that
+            <br className="hidden sm:block" /> settle honestly on Unicity.
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Timed auctions give scarce work room to find its price. Place a bid with your Unicity wallet, watch rivals

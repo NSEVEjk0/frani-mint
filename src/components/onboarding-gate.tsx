@@ -22,7 +22,7 @@ export function OnboardingGate() {
       return;
     }
     try {
-      const skipped = window.sessionStorage.getItem(`fm:onboard-skip:${account.chainPubkey}`);
+      const skipped = window.localStorage.getItem(`fm:onboard-skip:${account.chainPubkey}`);
       if (skipped) return;
     } catch {
       /* ignore */
@@ -38,7 +38,7 @@ export function OnboardingGate() {
       onOpenChange={(next) => {
         if (!next) {
           try {
-            window.sessionStorage.setItem(`fm:onboard-skip:${account.chainPubkey}`, "1");
+            window.localStorage.setItem(`fm:onboard-skip:${account.chainPubkey}`, "1");
           } catch {
             /* ignore */
           }

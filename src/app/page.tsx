@@ -219,12 +219,12 @@ export default async function HomePage() {
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-5 py-9 sm:grid-cols-4 sm:px-8">
             {[
               { value: compactNumber(stats.works), label: "Signed works", note: "Every work is signed at mint on Unicity." },
-              { value: compactNumber(stats.collections), label: "Collections", note: "Curated and artist-led bodies of work." },
-              { value: compactNumber(stats.creators), label: "Studios", note: "Independent practices publishing here." },
+              { value: compactNumber(stats.collections), label: "Collections", note: "Collections are curated and artist-led." },
+              { value: compactNumber(stats.creators), label: "Studios", note: "Independent studios are publishing here." },
               {
                 value: stats.volume === "0" ? "0" : `${formatUctNumber(stats.volume, 2)}`,
                 label: "UCT volume",
-                note: "Settled directly in UCT to date.",
+                note: "Total value settled directly in UCT to date.",
               },
             ].map((metric, i) => (
               <div key={metric.label} className={i > 0 ? "sm:border-l sm:border-border/60 sm:pl-8" : ""}>
@@ -389,8 +389,8 @@ export default async function HomePage() {
                       <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">franimint-cert/1 · testnet2</p>
                     </div>
                   </div>
-                  <Badge variant="success" className="gap-1.5">
-                    <ShieldCheck className="h-3 w-3" /> Registry signed
+                  <Badge variant={hero ? "success" : "muted"} className="gap-1.5">
+                    <ShieldCheck className="h-3 w-3" /> {hero ? "Registry signed" : "Sample layout"}
                   </Badge>
                 </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-[152px_1fr]">
@@ -405,7 +405,7 @@ export default async function HomePage() {
                     <div className="flex items-start justify-between gap-4 border-b border-border/50 pb-2.5">
                       <span className="text-muted-foreground">Creator signature</span>
                       <span className="inline-flex items-center gap-1 font-mono text-[11px] text-primary">
-                        <BadgeCheck className="h-3 w-3" /> verified
+                        <BadgeCheck className="h-3 w-3" /> {hero ? "verified" : "after first mint"}
                       </span>
                     </div>
                     <div className="flex items-start justify-between gap-4 border-b border-border/50 pb-2.5">
@@ -416,7 +416,7 @@ export default async function HomePage() {
                     </div>
                     <div className="flex items-start justify-between gap-4 border-b border-border/50 pb-2.5">
                       <span className="text-muted-foreground">Ownership chain</span>
-                      <span className="font-mono text-[11px] text-foreground">mint → current</span>
+                      <span className="font-mono text-[11px] text-foreground">{hero ? "mint → current" : "awaiting first mint"}</span>
                     </div>
                     <div className="flex items-start justify-between gap-4">
                       <span className="text-muted-foreground">Settlement</span>

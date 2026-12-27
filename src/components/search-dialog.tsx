@@ -63,9 +63,10 @@ export function SearchDialog({
       return;
     }
     const controller = new AbortController();
+    setResults(null);
+    setLoading(true);
+    setError("");
     const timer = window.setTimeout(async () => {
-      setLoading(true);
-      setError("");
       try {
         const data = await apiFetch<SearchResult>(`/api/search?q=${encodeURIComponent(clean)}`, {
           signal: controller.signal,

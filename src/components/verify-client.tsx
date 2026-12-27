@@ -146,7 +146,7 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
       <div className="mb-10 max-w-3xl">
         <p className="eyebrow mb-4">Certificate verifier</p>
         <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
-          Verify every signature behind
+          Verify the record behind
           <br className="hidden sm:block" /> a work before you trust it.
         </h1>
         <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
@@ -178,7 +178,7 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
               <div className="mt-5 space-y-3">
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   Paste the asset ID from a work page, a shared link, or a certificate file. The verifier builds the
-                  current certificate from the live registry and checks every signature and digest.
+                  current certificate from the live registry and checks the registry signature, creator manifest, metadata and media digests, transfer countersignatures, and live ownership.
                 </p>
                 <form
                   onSubmit={(e) => { e.preventDefault(); void verifyNft(nftId); }}

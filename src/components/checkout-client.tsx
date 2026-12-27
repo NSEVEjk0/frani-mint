@@ -145,9 +145,10 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
     if (!order || !isBuyer || paying) return;
     setError("");
     setPaying(true);
+    const startingProofCount = proofs.length;
+    let currentProofs = [...proofs];
     try {
       await ensureAuth();
-      let currentProofs = [...proofs];
       for (const leg of order.legs) {
         if (currentProofs.some((proof) => proof.role === leg.role)) continue;
         const fresh = await apiFetch<{ order: OrderPublic }>(`/api/orders/${orderId}`);
@@ -177,10 +178,11 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
       setStatusNote("Signing the settlement receipt…");
       await submitConfirmation(currentProofs);
     } catch (err) {
+      const baseMessage = err instanceof Error ? err.message : "The payment could not be completed.";
       setError(
-        err instanceof Error
-          ? `${err.message} Any transfer that already completed has been saved; retry only the remaining steps and do not resend a completed transfer.`
-          : "The payment could not be completed. Check your wallet and retry; completed transfers are saved on this device."
+        currentProofs.length > startingProofCount
+          ? `${baseMessage} The completed transfers have been saved on this device; retry only the remaining steps and do not resend them.`
+          : baseMessage
       );
     } finally {
       setPaying(false);
@@ -217,10 +219,12 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
       void refreshBalance();
       router.refresh();
     } catch (err) {
+      const baseMessage = err instanceof Error ? err.message : "The payment confirmation failed.";
+      const closed = /closed|no longer awaiting|expired|cancelled/i.test(baseMessage);
       setError(
-        err instanceof Error
-          ? `${err.message} Your transfers are recorded on this device. Retry confirmation below; do not send them again.`
-          : "The payment confirmation failed. Retry without sending again."
+        closed
+          ? baseMessage
+          : `${baseMessage} Your transfers are recorded on this device. Retry confirmation below; do not send them again.`
       );
       saveCheckout(orderId, { proofs: currentProofs, status: "sent" });
     } finally {

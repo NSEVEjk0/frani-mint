@@ -23,9 +23,9 @@ export default async function CreatorsPage() {
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-12 max-w-3xl">
         <p className="eyebrow mb-4">Creators</p>
-        <h1 className="display text-[2.7rem] leading-[1.02] text-foreground sm:text-[4rem]">
-          The studios behind
-          <br className="hidden sm:block" /> the catalogue.
+        <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
+          Discover the studios creating
+          <br className="hidden sm:block" /> bodies of work on Unicity.
         </h1>
         <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           Frani Mint is built for independent practice. Each creator page gathers an artist&apos;s collections, current

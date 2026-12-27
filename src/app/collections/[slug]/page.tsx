@@ -71,17 +71,25 @@ export default async function CollectionPage({ params, searchParams }: { params:
   const offsetRaw = Number(first(sp.offset) || "0");
   const offset = Number.isFinite(offsetRaw) ? Math.max(0, offsetRaw) : 0;
 
-  const selectedTraits = new Map<string, string>();
+  const sortRaw = first(sp.sort);
+  const sort = ["newest", "price_asc", "price_desc", "ending_soon"].includes(sortRaw) ? sortRaw : "newest";
+  const selectedTraits = new Map<string, Set<string>>();
   const rawTraits = sp.trait;
   const traitList = Array.isArray(rawTraits) ? rawTraits : rawTraits ? [rawTraits] : [];
   for (const entry of traitList) {
     const idx = entry.indexOf(":");
-    if (idx > 0) selectedTraits.set(entry.slice(0, idx), entry.slice(idx + 1));
+    if (idx <= 0) continue;
+    const type = entry.slice(0, idx);
+    const value = entry.slice(idx + 1);
+    const set = selectedTraits.get(type) ?? new Set<string>();
+    set.add(value);
+    selectedTraits.set(type, set);
   }
+  const selectedCount = [...selectedTraits.values()].reduce((sum, set) => sum + set.size, 0);
 
-  const traitFilters = [...selectedTraits.entries()].map(([traitType, value]) => ({
+  const traitFilters = [...selectedTraits.entries()].map(([traitType, values]) => ({
     traitType,
-    values: [value],
+    values: [...values],
   }));
 
   const PAGE_SIZE = 24;
@@ -90,7 +98,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
       collectionId: collection.id,
       traits: traitFilters,
       listed: listedOnly,
-      sort: "newest",
+      sort: sort as "newest" | "price_asc" | "price_desc" | "ending_soon",
       limit: PAGE_SIZE,
       offset,
       viewerPubkey: viewer,
@@ -101,23 +109,31 @@ export default async function CollectionPage({ params, searchParams }: { params:
   const isOwner = Boolean(viewer && viewer === collection.creatorPubkey);
   const bannerSeed = hashString(collection.id) % 2_000_000_000 || 1;
 
-  function buildHref(next: { tab?: string; listed?: boolean; traits?: Map<string, string>; offset?: number }) {
+  function buildHref(next: { tab?: string; listed?: boolean; traits?: Map<string, Set<string>>; sort?: string; offset?: number }) {
     const q = new URLSearchParams();
     const nextTab = next.tab ?? tab;
     if (nextTab !== "items") q.set("tab", nextTab);
     const nextListed = next.listed ?? listedOnly;
     if (nextListed) q.set("listed", "1");
+    const nextSort = next.sort ?? sort;
+    if (nextSort !== "newest") q.set("sort", nextSort);
     const nextTraits = next.traits ?? selectedTraits;
-    for (const [type, value] of nextTraits) q.append("trait", `${type}:${value}`);
+    for (const [type, values] of nextTraits) {
+      for (const value of values) q.append("trait", `${type}:${value}`);
+    }
     if ((next.offset ?? 0) > 0) q.set("offset", String(next.offset));
     const text = q.toString();
     return `/collections/${slug}${text ? `?${text}` : ""}`;
   }
 
   function toggleTrait(type: string, value: string) {
-    const next = new Map(selectedTraits);
-    if (next.get(type) === value) next.delete(type);
-    else next.set(type, value);
+    const next = new Map<string, Set<string>>();
+    for (const [key, values] of selectedTraits) next.set(key, new Set(values));
+    const set = next.get(type) ?? new Set<string>();
+    if (set.has(value)) set.delete(value);
+    else set.add(value);
+    if (set.size === 0) next.delete(type);
+    else next.set(type, set);
     return buildHref({ tab: "items", traits: next, offset: 0 });
   }
 
@@ -260,7 +276,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {group.values.map((entry) => {
-                            const active = selectedTraits.get(group.traitType) === entry.value;
+                            const active = selectedTraits.get(group.traitType)?.has(entry.value) ?? false;
                             return (
                               <Link
                                 key={entry.value}
@@ -281,7 +297,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
                     ))}
                   </div>
                 )}
-                {selectedTraits.size > 0 || listedOnly ? (
+                {selectedCount > 0 || listedOnly ? (
                   <Link href={buildHref({ traits: new Map(), listed: false, offset: 0 })} className="mt-5 inline-flex text-xs text-primary hover:text-foreground">
                     Clear all filters
                   </Link>
@@ -290,15 +306,40 @@ export default async function CollectionPage({ params, searchParams }: { params:
             </aside>
 
             <div>
-              {selectedTraits.size > 0 || listedOnly ? (
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-muted-foreground">
+                  {items.total} work{items.total === 1 ? "" : "s"} in this view
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Sort by</span>
+                  {[
+                    { key: "newest", label: "Newest" },
+                    { key: "price_asc", label: "Price low–high" },
+                    { key: "price_desc", label: "Price high–low" },
+                    { key: "ending_soon", label: "Ending soon" },
+                  ].map((option) => (
+                    <Link
+                      key={option.key}
+                      href={buildHref({ sort: option.key, offset: 0 })}
+                      className={cn("chip px-3 py-1.5 text-[11px]", sort === option.key && "chip-active")}
+                    >
+                      {option.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {selectedCount > 0 || listedOnly ? (
                 <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <span>Filtering by</span>
                   {listedOnly ? <span className="chip chip-active px-2.5 py-0.5 text-[11px]">Listed only</span> : null}
-                  {[...selectedTraits.entries()].map(([type, value]) => (
-                    <span key={type} className="chip chip-active px-2.5 py-0.5 text-[11px]">
-                      {type}: {value}
-                    </span>
-                  ))}
+                  {[...selectedTraits.entries()].flatMap(([type, values]) =>
+                    [...values].map((value) => (
+                      <span key={`${type}:${value}`} className="chip chip-active px-2.5 py-0.5 text-[11px]">
+                        {type}: {value}
+                      </span>
+                    ))
+                  )}
                   <Link href={buildHref({ traits: new Map(), listed: false, offset: 0 })} className="text-primary hover:text-foreground">
                     Clear
                   </Link>
@@ -308,14 +349,14 @@ export default async function CollectionPage({ params, searchParams }: { params:
               {items.items.length === 0 ? (
                 <EmptyState
                   icon={<Layers className="h-6 w-6" />}
-                  title={selectedTraits.size || listedOnly ? "No works match these filters." : "This collection is being prepared."}
+                  title={selectedCount > 0 || listedOnly ? "No works match these filters." : "This collection is being prepared."}
                   body={
-                    selectedTraits.size || listedOnly
+                    selectedCount > 0 || listedOnly
                       ? "Remove a trait or turn off the listed filter to see the rest of the collection."
                       : "The creator has published the collection and the first pieces are on their way. Follow the studio to see them as soon as they are minted."
                   }
                   action={
-                    selectedTraits.size || listedOnly ? (
+                    selectedCount > 0 || listedOnly ? (
                       <Button asChild variant="outline">
                         <Link href={buildHref({ traits: new Map(), listed: false, offset: 0 })}>Show every work</Link>
                       </Button>

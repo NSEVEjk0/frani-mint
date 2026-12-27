@@ -38,6 +38,7 @@ import { getAccountByPubkey, getAccountLites } from "@/lib/server/accounts";
 import { ensureCollection, getCollectionById } from "@/lib/server/collections";
 import { requireMedia } from "@/lib/server/media";
 import { sha256Hex, signRegistryPayload, transferRegistryPayload, verifyWalletSignature } from "@/lib/server/signing";
+import { notifyFollowers } from "@/lib/server/notifications";
 
 type Row = Record<string, unknown>;
 
@@ -966,6 +967,17 @@ export async function createNftsFromDraft(
   }
 
   const cards = await fetchCardsByIds(nftIds, account.chainPubkey, true);
+  if (cards[0]) {
+    await notifyFollowers(account.chainPubkey, {
+      type: "follow_release",
+      title: "New work from a studio you follow",
+      body:
+        nftIds.length > 1
+          ? `${account.displayName} published ${nftIds.length} new works in ${collection.name}. Open the collection to see them first.`
+          : `${account.displayName} minted ${cards[0].name} in ${collection.name}.`,
+      href: nftIds.length > 1 ? `/collections/${collection.slug}` : `/asset/${cards[0].id}`,
+    });
+  }
   return { nfts: cards, collectionSlug: collection.slug, draftId };
 }
 

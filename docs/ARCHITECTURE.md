@@ -55,7 +55,7 @@ A public route such as `GET /asset/[id]` performs the following:
 
 ### 2.2 Authenticated mutations
 
-Every mutating API route calls `requireMutationAccount(req)`:
+Every authenticated mutating API route calls `requireMutationAccount(req)`; public sign-in, logout, verification, read, and AI proxy endpoints do not:
 
 1. Verifies the `Origin` header matches the deployment when present.
 2. Verifies the signed `fm_session` cookie and extracts the account public key.

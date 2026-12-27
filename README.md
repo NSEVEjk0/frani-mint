@@ -37,7 +37,7 @@ Numbered editions receive an edition trait. Generative editions derive an indepe
 
 ### Ownership and provenance
 
-Creator and owner identity is always a Unicity chain public key. The visible DIRECT address is the wallet's payout address. Signing in is a single-use, expiring challenge; the server recovers the signer's public key from the signature and issues an HTTP-only session. Mutating requests additionally require a matching CSRF token and a same-origin check.
+Creator and owner identity is always a Unicity chain public key. The visible DIRECT address is the wallet's payout address. Signing in is a single-use, expiring challenge; the server recovers the signer's public key from the signature and issues an HTTP-only session. Authenticated mutations additionally require a matching CSRF token and a same-origin check.
 
 Every mint and transfer is recorded in an append-only provenance ledger. A downloadable JSON certificate combines the work metadata, creator manifest, transfer chain, current ownership, and a registry countersignature. A public verifier and a standalone command-line script check the registry signature, creator manifest, metadata and media digests, transfer countersignatures, owner continuity, and live registry match.
 

@@ -159,8 +159,9 @@ export default function DocsPage() {
             <p>
               Signing in is separate from moving money. When you connect or unlock a wallet, Frani Mint asks it to sign
               a human-readable challenge containing a one-time nonce, your address, and an expiry. The server recovers
-              your public key from that signature, confirms it matches the wallet you claim, and issues a short-lived
-              session cookie. Signing the challenge does not transfer funds or move any collectible.
+              your public key from that signature, confirms it matches the wallet you claim, and issues a signed
+              session cookie valid for up to thirty days. Signing the challenge does not transfer funds or move any
+              collectible.
             </p>
           </Section>
 
@@ -297,10 +298,11 @@ export default function DocsPage() {
           <Section id="security" eyebrow="08 · Security model" title="What protects your account and your work.">
             <p>
               Authentication uses secp256k1 wallet signatures over single-use, expiring challenges. Sessions are carried
-              in signed, HTTP-only cookies, and every mutating request requires a matching CSRF token plus a same-origin
-              check. Browser wallet records are encrypted with a password through the Sphere SDK; recovery phrases exist
-              only in memory when shown and are never uploaded. Server secrets, including the registry signing key and
-              session secret, are supplied through environment variables and never shipped to the browser.
+              in signed, HTTP-only cookies valid for up to thirty days, and every authenticated mutation requires a
+              matching CSRF token plus a same-origin check. Browser wallet records are encrypted with a password through
+              the Sphere SDK; recovery phrases exist only in memory when shown and are never uploaded. Server secrets,
+              including the registry signing key and session secret, are supplied through environment variables and never
+              shipped to the browser.
             </p>
             <p>
               Ownership and listing rules are enforced on the server from authenticated keys. A request cannot list a

@@ -232,8 +232,27 @@ export function ConnectDialog() {
                   ) : null}
                   <p className="text-xs leading-relaxed text-muted-foreground">
                     This browser is linked to a Unicity wallet connection. Reconnect to continue where you left off.
-                    To use a different wallet, disconnect this one from the wallet menu first.
+                    To use a different wallet, remove this saved connection first.
                   </p>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        await disconnectWallet();
+                        closeConnect();
+                        toast.success("Saved wallet connection removed.");
+                      } catch (err) {
+                        setError(friendlyError(err));
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                    disabled={busy}
+                    className="mx-auto block text-[11.5px] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+                  >
+                    Remove saved connection
+                  </button>
                 </>
               ) : (
                 <>
@@ -446,7 +465,7 @@ export function ConnectDialog() {
               <DialogTitle>Save your recovery phrase</DialogTitle>
               <DialogDescription>
                 These twelve words are the master key to your wallet. Write them down on paper and store them
-                somewhere private. This phrase is shown only once during setup and is never sent to Frani Mint.
+                somewhere private. Write the words down now; you can reveal them again later from the wallet menu, but they are never sent to Frani Mint.
               </DialogDescription>
             </DialogHeader>
             <RecoveryPhraseGrid phrase={backupPhrase} address={wallet?.directAddress} />

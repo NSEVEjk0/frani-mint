@@ -19,7 +19,7 @@ export function WatchlistClient() {
   const [localReady, setLocalReady] = useState(false);
 
   const serverMode = Boolean(account);
-  const { data: studioData, isLoading: studioLoading, mutate: mutateStudio } = useSWR<{ studio: StudioData }>(
+  const { data: studioData, isLoading: studioLoading, error: studioError, mutate: mutateStudio } = useSWR<{ studio: StudioData }>(
     serverMode ? "/api/studio" : null,
     (url: string) => apiFetch<{ studio: StudioData }>(url)
   );
@@ -73,6 +73,13 @@ export function WatchlistClient() {
             </div>
           ))}
         </div>
+      ) : studioError ? (
+        <EmptyState
+          icon={<Heart className="h-6 w-6" />}
+          title="Saved works could not be loaded."
+          body={studioError instanceof Error ? studioError.message : "The marketplace could not read your saved list right now."}
+          action={<Button variant="outline" onClick={() => void mutateStudio()}>Try again</Button>}
+        />
       ) : favorites.length === 0 ? (
         <EmptyState
           icon={<Heart className="h-6 w-6" />}

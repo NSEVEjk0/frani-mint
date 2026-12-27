@@ -57,7 +57,7 @@ export function Wordmark({
         >
           FRANI
         </span>
-        <span className="text-[9.5px] font-medium uppercase tracking-[0.3em] text-muted-foreground">
+        <span className="hidden text-[9.5px] font-medium uppercase tracking-[0.3em] text-muted-foreground min-[380px]:inline">
           Mint
         </span>
       </span>

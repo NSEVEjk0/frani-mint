@@ -347,7 +347,7 @@ export async function listCollectionCards(options?: {
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
   const rows = await dbQuery<Row>(
     `${BASE_SELECT} ${whereSql} ORDER BY c.created_at DESC LIMIT ?`,
-    [...args, Math.min(200, options?.limit ?? 60)]
+    [...args, Math.min(100, Math.max(1, options?.limit ?? 60))]
   );
   const cards = await attachStats(rows.map(rowToCollectionCard));
   const sort = options?.sort ?? "volume";

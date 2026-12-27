@@ -36,7 +36,7 @@ import { badRequest, conflict, forbidden, notFound } from "@/lib/server/errors";
 import { activityStatement, logActivity } from "@/lib/server/activity";
 import { getAccountByPubkey } from "@/lib/server/accounts";
 import { fetchCardsByIds, getNftOwnership, getNftRow } from "@/lib/server/nfts";
-import { createNotification } from "@/lib/server/notifications";
+import { createNotification, notifyFollowers } from "@/lib/server/notifications";
 import { createOrder } from "@/lib/server/orders";
 import { verifyWalletSignature } from "@/lib/server/signing";
 
@@ -293,6 +293,15 @@ export async function createListingFromDraft(
       if (openOrder) throw conflict("A checkout is already in progress for this work.", "ORDER_IN_PROGRESS");
       throw conflict("This work already has an active listing or checkout.", "LISTING_EXISTS");
     }
+    await notifyFollowers(account.chainPubkey, {
+      type: "follow_listing",
+      title: saleType === "auction" ? "New auction from a studio you follow" : "New listing from a studio you follow",
+      body:
+        saleType === "auction"
+          ? `${account.displayName} opened an auction for ${nftName} starting at ${price} UCT.`
+          : `${account.displayName} listed ${nftName} for ${price} UCT.`,
+      href: `/asset/${nftId}`,
+    });
     await logActivity({
       type: "list",
       actorPubkey: account.chainPubkey,

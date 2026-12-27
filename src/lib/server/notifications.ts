@@ -28,6 +28,26 @@ function rowToNotification(row: Record<string, unknown>): NotificationItem {
   };
 }
 
+export async function notifyFollowers(
+  studioPubkey: string,
+  input: { type: string; title: string; body: string; href: string }
+): Promise<number> {
+  const rows = await dbQuery<Record<string, unknown>>(
+    `SELECT follower_pubkey FROM fm_follows WHERE following_pubkey = ? ORDER BY created_at DESC LIMIT 200`,
+    [studioPubkey.toLowerCase()]
+  );
+  for (const row of rows) {
+    await createNotification({
+      accountPubkey: str(row, "follower_pubkey"),
+      type: input.type,
+      title: input.title,
+      body: input.body,
+      href: input.href,
+    });
+  }
+  return rows.length;
+}
+
 export async function listNotifications(accountPubkey: string, limit = 40): Promise<NotificationItem[]> {
   const rows = await dbQuery<Record<string, unknown>>(
     `SELECT * FROM fm_notifications WHERE account_pubkey = ? ORDER BY created_at DESC LIMIT ?`,

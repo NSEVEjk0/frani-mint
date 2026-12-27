@@ -219,7 +219,7 @@ Public. Returns the binary image with `Content-Type`, `ETag`, `Cache-Control: pu
 
 Public. Query: `q`, `category`, `creator` (public key), `sort` (`volume` | `items` | `floor` | `new`), `limit`.
 
-Response: `{ "collections": CollectionCard[] }` where each card includes `stats: { items, owners, listed, floorPrice, volume, bestOffer, royaltyBps }`.
+Query `limit` is clamped to 60–100. Response: `{ "collections": CollectionCard[] }` where each card includes `stats: { items, owners, listed, floorPrice, volume, bestOffer, royaltyBps }`.
 
 ### `POST /api/collections`
 
@@ -468,7 +468,7 @@ Errors: `409 AUCTION_NOT_ACTIVE`, `AUCTION_ENDED`, `BID_CONFLICT` (another bid o
 
 ### `GET /api/offers`
 
-Requires session. Returns `{ "received": OfferWithNft[], "sent": OfferWithNft[] }`, newest first. Offers include their NFT card for display.
+Requires session. Returns `{ "received": OfferWithNft[], "sent": OfferWithNft[] }`, newest first, capped at 80 entries per direction. Offers include their NFT card for display.
 
 ### `POST /api/offers`
 
@@ -552,7 +552,7 @@ This signature confirms that the buyer submitted the listed UCT transfers for th
 
 Proof statuses must be wallet outcomes (`completed`, `delivered`, or `confirmed`) or the SDK’s `pending_confirmation` state for a certified-but-unconfirmed transfer. Pending confirmation is recorded without retrying so a buyer is never double-charged. Each transfer reference is recorded in `fm_payment_proofs` and cannot be reused across legs or orders. Response `200`: `{ "order": OrderPublic }` with `status: "completed"`.
 
-Errors: `400 PROOF_MISMATCH`, `PROOF_AMOUNT`, `PROOF_RECIPIENT`, `PROOF_REFERENCE`, `PROOF_STATUS`, `INVALID_SIGNATURE`; `409 ORDER_NOT_OPEN`, `ORDER_EXPIRED`, `OWNER_CHANGED`, `MISSING_AUTHORIZATION`.
+Errors: `400 PROOF_MISMATCH`, `PROOF_AMOUNT`, `PROOF_RECIPIENT`, `PROOF_REFERENCE`, `PROOF_STATUS`, `PROOF_DUPLICATE`, `INVALID_SIGNATURE`; `409 ORDER_NOT_OPEN`, `ORDER_EXPIRED`, `ORDER_CANCELLED`, `ORDER_COMPLETED`, `ORDER_CONFLICT`, `PROOF_REUSED`, `OWNER_CHANGED`, `MISSING_AUTHORIZATION`.
 
 ### `POST /api/orders/[id]/cancel`
 

@@ -161,14 +161,21 @@ export function Header() {
     }
   }
 
-  async function handleNotificationsOpen(open: boolean) {
-    if (open && unread > 0) {
-      try {
-        await apiFetch("/api/notifications", { method: "PATCH", body: "{}" });
-        void mutateNotifications();
-      } catch {
-        /* reading notifications is non-critical */
-      }
+  async function markNotification(id: string) {
+    try {
+      await apiFetch("/api/notifications", { method: "PATCH", body: JSON.stringify({ id }) });
+      void mutateNotifications();
+    } catch {
+      /* reading notifications is non-critical */
+    }
+  }
+
+  async function markAllNotifications() {
+    try {
+      await apiFetch("/api/notifications", { method: "PATCH", body: "{}" });
+      void mutateNotifications();
+    } catch {
+      toast.error("Notifications could not be marked as read.");
     }
   }
 
@@ -186,7 +193,7 @@ export function Header() {
       </div>
 
       <header className="glass sticky top-0 z-40 border-b border-border/60">
-        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
           <div className="flex items-center gap-8">
             <Link href="/" className="shrink-0 rounded-lg" aria-label="Frani Mint home">
               <Wordmark />
@@ -233,7 +240,7 @@ export function Header() {
             </button>
 
             {account ? (
-              <DropdownMenu onOpenChange={handleNotificationsOpen}>
+              <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
@@ -249,9 +256,19 @@ export function Header() {
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-[min(92vw,380px)] p-0">
-                  <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
+                  <div className="flex items-center justify-between gap-3 border-b border-border/70 px-4 py-3">
                     <p className="text-sm font-medium">Notifications</p>
-                    <span className="text-[11px] text-muted-foreground">{notifications.length} recent</span>
+                    {unread > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => void markAllNotifications()}
+                        className="text-[11px] text-primary transition-colors hover:text-foreground"
+                      >
+                        Mark all read
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-muted-foreground">All caught up</span>
+                    )}
                   </div>
                   <div className="max-h-[420px] overflow-y-auto p-1.5">
                     {notifications.length === 0 ? (
@@ -278,7 +295,12 @@ export function Header() {
                           </div>
                         );
                         return notification.href ? (
-                          <DropdownMenuItem key={notification.id} asChild className="cursor-pointer rounded-xl p-2">
+                          <DropdownMenuItem
+                            key={notification.id}
+                            asChild
+                            className="cursor-pointer rounded-xl p-2"
+                            onSelect={() => void markNotification(notification.id)}
+                          >
                             <Link href={notification.href}>{content}</Link>
                           </DropdownMenuItem>
                         ) : (

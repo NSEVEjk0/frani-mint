@@ -349,7 +349,7 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
     {
       label: "Active listings",
       value: `${studio.stats.activeListings}`,
-      note: `${studio.stats.liveAuctions} currently running as auction${studio.stats.liveAuctions === 1 ? "" : "s"}.`,
+      note: `${studio.stats.liveAuctions} of these listings ${studio.stats.liveAuctions === 1 ? "is a live auction" : "are live auctions"}.`,
       icon: Tag,
     },
     {

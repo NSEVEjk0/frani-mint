@@ -70,6 +70,12 @@ The first complete release of Frani Mint: a self-custodial studio and marketplac
 - Added buyer authorization checks and seller authorization lookup before ownership transfer.
 - Added resumable checkout proof storage to prevent duplicate payments.
 - Added crypto-safe canonical JSON hashing and registry countersignatures.
+- Hardened checkout confirmation and release with guarded transactional writes, reserved listing links, and unwound losing races.
+- Added compare-and-swap guards for bids, auction settlement, offer acceptance, and listing publication.
+- Added a unique payment-proof registry so transfer references cannot settle multiple legs or orders.
+- Restricted accepted wallet proof statuses and tightened local media validation to sniff real image bytes.
+- Locking a local wallet now revokes the server session; unlocking re-authenticates with a fresh challenge.
+- Removed prototype modules and unused runtime dependencies; production dependency audit is clean.
 
 ### Known limitations
 

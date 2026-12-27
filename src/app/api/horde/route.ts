@@ -29,10 +29,10 @@ export async function POST(req: NextRequest) {
 
   const prompt = (body.prompt ?? "").trim();
   if (!prompt) {
-    return NextResponse.json({ error: "A prompt is required" }, { status: 400 });
+    return NextResponse.json({ error: "Describe the image you want to create before generating." }, { status: 400 });
   }
   if (prompt.length > 1000) {
-    return NextResponse.json({ error: "Prompt too long (max 1000 chars)" }, { status: 400 });
+    return NextResponse.json({ error: "The prompt is longer than 1,000 characters. Shorten it and try again." }, { status: 400 });
   }
 
   const model = body.model?.trim() || DEFAULT_MODEL;

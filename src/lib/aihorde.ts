@@ -42,7 +42,7 @@ export async function submitHorde(prompt: string, model: string): Promise<HordeS
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || "Could not start image generation");
+    throw new Error(data.error || "The image generation could not be started. Please try again.");
   }
   return data as HordeSubmitResult;
 }
@@ -51,7 +51,7 @@ export async function pollHorde(id: string): Promise<HordeStatusResult> {
   const res = await fetch(`/api/horde?id=${encodeURIComponent(id)}`);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || "Could not check generation status");
+    throw new Error(data.error || "The generation status could not be checked. Please try again in a moment.");
   }
   return data as HordeStatusResult;
 }
@@ -72,17 +72,17 @@ export async function waitForHorde(
     onTick?.(status);
 
     if (status.faulted) {
-      throw new Error(status.message || "The AI worker reported an error — try again");
+      throw new Error(status.message || "The AI worker reported an error while creating this image. Please try again.");
     }
     if (status.expired) {
-      throw new Error("The generation request expired — please try again");
+      throw new Error("The generation request expired before an image was produced. Please try again.");
     }
     if (status.done) {
-      if (!status.image) throw new Error("Generation finished without an image");
+      if (!status.image) throw new Error("The generation finished without returning an image. Please try again.");
       return status.image;
     }
 
     await new Promise((r) => setTimeout(r, INTERVAL_MS));
   }
-  throw new Error("Generation timed out — the free queue is busy right now. Try again in a few minutes.");
+  throw new Error("The free generation queue is busy right now, so the request timed out. Please try again in a few minutes.");
 }

@@ -488,8 +488,8 @@ export default async function AssetPage({ params, searchParams }: { params: Para
                 </p>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   The certificate packages the work&apos;s metadata, creator signature, full transfer history, and the
-                  registry countersignature into one JSON document. Verification checks every signature and confirms
-                  the record still matches the live registry.
+                  registry countersignature into one JSON document. Verification checks the registry signature, creator manifest,
+                  metadata and media digests, transfer countersignatures, and live registry match.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <Button asChild size="sm" className="gap-1.5">

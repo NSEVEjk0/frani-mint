@@ -97,9 +97,9 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
       <div className="mb-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
           <p className="eyebrow mb-4">Explore the marketplace</p>
-          <h1 className="display text-[2.6rem] leading-[1.03] text-foreground sm:text-[3.6rem]">
-            Discover work worth collecting,
-            <br className="hidden sm:block" /> with a record behind every piece.
+          <h1 className="display text-[2.6rem] leading-[1.03] text-foreground sm:text-[3.4rem]">
+            Explore a marketplace where
+            <br className="hidden sm:block" /> every work carries its own record.
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Discover single editions, generative series, moving image, and audio from creators across Unicity. Filter

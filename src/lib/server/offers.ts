@@ -192,7 +192,8 @@ export async function actOnOffer(input: {
       throw forbidden("Only the bidder can withdraw this offer.");
     }
     if (str(row, "status") !== "pending") throw conflict("This offer can no longer be withdrawn.", "OFFER_NOT_PENDING");
-    await dbRun(`UPDATE fm_offers SET status = 'withdrawn', updated_at = ? WHERE id = ? AND status = 'pending'`, [now, input.offerId]);
+    const withdrawn = await dbRun(`UPDATE fm_offers SET status = 'withdrawn', updated_at = ? WHERE id = ? AND status = 'pending'`, [now, input.offerId]);
+    if (withdrawn.rowsAffected !== 1) throw conflict("This offer is no longer pending.", "OFFER_NOT_PENDING");
     const updated = await loadOffer(input.offerId);
     return { offer: updated };
   }
@@ -210,7 +211,8 @@ export async function actOnOffer(input: {
   if (str(nft, "status") !== "active") throw conflict("This work is no longer available.", "ITEM_UNAVAILABLE");
 
   if (input.action === "reject") {
-    await dbRun(`UPDATE fm_offers SET status = 'rejected', updated_at = ? WHERE id = ? AND status = 'pending'`, [now, input.offerId]);
+    const rejected = await dbRun(`UPDATE fm_offers SET status = 'rejected', updated_at = ? WHERE id = ? AND status = 'pending'`, [now, input.offerId]);
+    if (rejected.rowsAffected !== 1) throw conflict("This offer is no longer pending.", "OFFER_NOT_PENDING");
     const bidder = await getAccountByPubkey(str(row, "bidder_pubkey"));
     if (bidder) {
       await createNotification({
