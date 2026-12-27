@@ -1,12 +1,10 @@
-/**
- * Frani Mint — wordmark + mark.
- *
- * The mark is a geometric "mint" octahedron: a gem being cut, drawn as three
- * nested diamond facets. Clean lines, no gradients — it works at 16px and
- * 160px, in light and dark.
- */
+import { cn } from "@/lib/utils";
 
-export function MintMark({ size = 32, className }: { size?: number; className?: string }) {
+/**
+ * Frani Mint identity mark: a cut gemstone drawn as a faceted seal.
+ * It reads cleanly at favicon size and at hero scale.
+ */
+export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
@@ -17,32 +15,60 @@ export function MintMark({ size = 32, className }: { size?: number; className?: 
       aria-hidden="true"
       className={className}
     >
-      {/* outer facet */}
-      <path d="M24 4 42 16 24 44 6 16 24 4Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      {/* inner cut lines */}
-      <path d="M6 16 24 28 42 16" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" opacity="0.6" />
-      <path d="M24 28V44" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
-      {/* table facet */}
-      <path d="M16 12 24 8 32 12 24 16 16 12Z" fill="currentColor" opacity="0.85" />
+      <path
+        d="M24 3.5 41.5 14v20L24 44.5 6.5 34V14L24 3.5Z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M6.5 14 24 24l17.5-10M24 24v20.5"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+        opacity="0.55"
+      />
+      <path
+        d="M16.2 12.6 24 8l7.8 4.6-7.8 4.6-7.8-4.6Z"
+        fill="currentColor"
+        opacity="0.92"
+      />
+      <circle cx="24" cy="24" r="1.7" fill="currentColor" />
     </svg>
   );
 }
 
-export function MintWordmark({ dark = false }: { dark?: boolean }) {
+export function Wordmark({
+  className,
+  markClassName,
+  compact = false,
+}: {
+  className?: string;
+  markClassName?: string;
+  compact?: boolean;
+}) {
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-      <MintMark size={30} />
-      <span
-        style={{
-          fontFamily: "var(--font-display)",
-          fontWeight: 600,
-          fontSize: "1.05rem",
-          letterSpacing: "0.02em",
-          color: dark ? "#0a0a0a" : "inherit",
-        }}
-      >
-        Frani<span style={{ fontWeight: 400, opacity: 0.55 }}> Mint</span>
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      <BrandMark size={compact ? 26 : 30} className={cn("text-primary", markClassName)} />
+      <span className="inline-flex items-baseline gap-1.5 leading-none">
+        <span
+          className="text-[1.02rem] font-semibold tracking-[0.055em] text-foreground"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
+          FRANI
+        </span>
+        <span className="text-[9.5px] font-medium uppercase tracking-[0.3em] text-muted-foreground">
+          Mint
+        </span>
       </span>
     </span>
   );
+}
+
+export function MintMark(props: { size?: number; className?: string }) {
+  return <BrandMark {...props} />;
+}
+
+export function MintWordmark({ dark = false }: { dark?: boolean }) {
+  return <Wordmark className={dark ? "text-background" : undefined} />;
 }

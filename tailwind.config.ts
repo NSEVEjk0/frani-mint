@@ -39,15 +39,36 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        success: "hsl(var(--success))",
+        warning: "hsl(var(--warning))",
+        ink: {
+          DEFAULT: "#0b0a09",
+          soft: "#11100e",
+          line: "#2b2721",
+        },
+        champagne: {
+          DEFAULT: "#d5c19a",
+          light: "#efe2c8",
+          deep: "#a68b5f",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 4px)",
         sm: "calc(var(--radius) - 8px)",
+        xl: "calc(var(--radius) + 4px)",
+        "2xl": "calc(var(--radius) + 10px)",
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
-        display: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      fontSize: {
+        "2xs": ["0.6875rem", { lineHeight: "1rem" }],
+      },
+      letterSpacing: {
+        editorial: "0.22em",
       },
       keyframes: {
         shimmer: {
@@ -55,7 +76,7 @@ const config: Config = {
           "100%": { backgroundPosition: "200% 0" },
         },
         "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(12px)" },
+          "0%": { opacity: "0", transform: "translateY(14px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-in": {
@@ -63,25 +84,41 @@ const config: Config = {
           "100%": { opacity: "1" },
         },
         "scale-in": {
-          "0%": { opacity: "0", transform: "scale(0.96)" },
+          "0%": { opacity: "0", transform: "scale(0.97)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
-        "border-glow": {
-          "0%, 100%": { opacity: "0.4" },
+        "pulse-soft": {
+          "0%, 100%": { opacity: "0.55" },
           "50%": { opacity: "1" },
         },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
+          "50%": { transform: "translateY(-7px)" },
+        },
+        "ticker": {
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
         },
       },
       animation: {
-        shimmer: "shimmer 2.4s linear infinite",
-        "fade-up": "fade-up 0.5s ease both",
-        "fade-in": "fade-in 0.4s ease both",
-        "scale-in": "scale-in 0.25s ease both",
-        "border-glow": "border-glow 3s ease-in-out infinite",
-        float: "float 6s ease-in-out infinite",
+        shimmer: "shimmer 2.2s linear infinite",
+        "fade-up": "fade-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "fade-in": "fade-in 0.45s ease both",
+        "scale-in": "scale-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "pulse-soft": "pulse-soft 2.8s ease-in-out infinite",
+        "spin-slow": "spin 14s linear infinite",
+        float: "float 7s ease-in-out infinite",
+      },
+      backgroundImage: {
+        "fine-grid":
+          "linear-gradient(to right, hsl(var(--border) / 0.35) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border) / 0.35) 1px, transparent 1px)",
+      },
+      backgroundSize: {
+        "fine-grid": "56px 56px",
+      },
+      boxShadow: {
+        luxe: "0 30px 80px -30px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.03) inset",
+        "champagne-glow": "0 24px 70px -28px hsl(var(--primary) / 0.35)",
       },
     },
   },

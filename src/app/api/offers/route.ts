@@ -1,57 +1,29 @@
-import { NextRequest, NextResponse } from "next/server";
-import { ensureListingsTable, createOffer, listOffers } from "@/lib/turso";
+import { NextRequest } from "next/server";
+import { offerCreateSchema } from "@/lib/shared/validation";
+import { createOffer, listOffersForAccount } from "@/lib/server/offers";
+import {
+  created,
+  ok,
+  parseJson,
+  requireMutationAccount,
+  requireSessionAccount,
+  route,
+} from "@/lib/server/http";
+import { runMaintenance } from "@/lib/server/maintenance";
 
-export async function GET(req: NextRequest) {
-  const listingId = req.nextUrl.searchParams.get("listing") ?? undefined;
-  const seller = req.nextUrl.searchParams.get("seller") ?? undefined;
-  const bidder = req.nextUrl.searchParams.get("bidder") ?? undefined;
-  try {
-    await ensureListingsTable();
-    const offers = await listOffers({ listingId, seller, bidder });
-    return NextResponse.json({ offers });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load offers" },
-      { status: 500 }
-    );
-  }
-}
+export const dynamic = "force-dynamic";
 
-export async function POST(req: NextRequest) {
-  let body: { listingId?: string; bidder?: string; price?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+export const GET = route(async () => {
+  const account = await requireSessionAccount();
+  await runMaintenance();
+  const offers = await listOffersForAccount(account.chainPubkey);
+  return ok(offers);
+});
 
-  if (!body.listingId || !body.bidder || !body.price) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-  }
-  const price = Number(body.price);
-  if (!Number.isFinite(price) || price <= 0) {
-    return NextResponse.json({ error: "Offer must be a positive number" }, { status: 400 });
-  }
-
-  try {
-    await ensureListingsTable();
-    const id = `off_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e9).toString(36)}`;
-    await createOffer({
-      id,
-      listingId: body.listingId,
-      bidder: body.bidder,
-      price: String(price),
-    });
-    return NextResponse.json(
-      {
-        offer: { id, listingId: body.listingId, bidder: body.bidder, price: String(price), status: "pending", createdAt: new Date().toISOString() },
-      },
-      { status: 201 }
-    );
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not place offer" },
-      { status: 400 }
-    );
-  }
-}
+export const POST = route(async (req: NextRequest) => {
+  const account = await requireMutationAccount(req);
+  const input = await parseJson(req, offerCreateSchema);
+  await runMaintenance({ force: true });
+  const offer = await createOffer(account, input);
+  return created({ offer });
+});

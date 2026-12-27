@@ -1,5 +1,31 @@
-
-# next.js build
-.next/
+# dependencies
 node_modules/
+
+# next.js build output
+.next/
+out/
+next-env.d.ts.bak
+
+# vercel
 .vercel
+
+# local environment and secrets
+.env*
+!.env.example
+.secrets/
+
+# local databases and generated data
+.data/
+*.db
+*.db-shm
+*.db-wal
+
+# test and coverage output
+coverage/
+test-results/
+*.tsbuildinfo
+
+# local tooling
+.DS_Store
+*.log
+.tmp-*

@@ -1,74 +1,32 @@
-import { NextRequest, NextResponse } from "next/server";
-import { ensureListingsTable, createListing, listListings } from "@/lib/turso";
+import { NextRequest } from "next/server";
+import { listingCreateSchema } from "@/lib/shared/validation";
+import { createListingFromDraft } from "@/lib/server/listings";
+import { created, ok, parseJson, readOptionalPubkey, requireMutationAccount, route } from "@/lib/server/http";
+import { listNftCards } from "@/lib/server/nfts";
+import { runMaintenance } from "@/lib/server/maintenance";
 
-export async function GET() {
-  try {
-    await ensureListingsTable();
-    const listings = await listListings();
-    return NextResponse.json({ listings });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not load listings" },
-      { status: 500 }
-    );
-  }
-}
+export const dynamic = "force-dynamic";
 
-export async function POST(req: NextRequest) {
-  let body: {
-    id?: string;
-    nftId?: string;
-    seller?: string;
-    price?: string;
-    expiresAt?: string;
-    nft?: {
-      name?: string;
-      description?: string;
-      symbol?: string;
-      collection?: string;
-      imageType?: string;
-      image?: string;
-      artSeed?: number;
-    };
-  };
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
-  }
+export const GET = route(async (req: NextRequest) => {
+  await runMaintenance();
+  const url = req.nextUrl;
+  const viewer = await readOptionalPubkey();
+  const saleParam = url.searchParams.get("sale");
+  const result = await listNftCards({
+    listed: true,
+    sale: saleParam === "fixed" || saleParam === "auction" ? saleParam : undefined,
+    q: url.searchParams.get("q") ?? undefined,
+    sort: "newest",
+    limit: Math.min(60, Number(url.searchParams.get("limit") ?? 24)),
+    offset: Math.max(0, Number(url.searchParams.get("offset") ?? 0)),
+    viewerPubkey: viewer,
+  });
+  return ok({ ...result, listings: result.items.map((c) => c.listing).filter(Boolean) });
+});
 
-  if (!body.id || !body.nftId || !body.seller || !body.price || !body.nft?.name) {
-    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
-  }
-  const price = Number(body.price);
-  if (!Number.isFinite(price) || price <= 0) {
-    return NextResponse.json({ error: "Price must be a positive number" }, { status: 400 });
-  }
-
-  try {
-    await ensureListingsTable();
-    await createListing({
-      id: body.id,
-      nftId: body.nftId,
-      seller: body.seller,
-      price: String(price),
-      listedAt: new Date().toISOString(),
-      expiresAt: body.expiresAt,
-      nft: {
-        name: body.nft.name,
-        description: body.nft.description ?? "",
-        symbol: body.nft.symbol ?? "",
-        collection: body.nft.collection,
-        imageType: body.nft.imageType ?? "generative",
-        image: body.nft.image,
-        artSeed: body.nft.artSeed,
-      },
-    });
-    return NextResponse.json({ ok: true }, { status: 201 });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Could not create listing" },
-      { status: 400 }
-    );
-  }
-}
+export const POST = route(async (req: NextRequest) => {
+  const account = await requireMutationAccount(req);
+  const input = await parseJson(req, listingCreateSchema);
+  const result = await createListingFromDraft(account, input.draftId, input.signature);
+  return created(result);
+});
