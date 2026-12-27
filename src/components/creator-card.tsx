@@ -13,7 +13,7 @@ export function CreatorCard({
   return (
     <Link
       href={`/creators/${creator.handle}`}
-      className="group surface card-lift flex flex-col gap-4 p-5 focus-visible:outline-none"
+      className="group surface card-lift flex flex-col gap-4 p-5"
     >
       <div className="flex items-start justify-between gap-3">
         <Avatar

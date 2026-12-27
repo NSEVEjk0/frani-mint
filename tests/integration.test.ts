@@ -23,16 +23,18 @@ import {
 import {
   buyNow,
   createListingFromDraft,
+  getListingPublic,
   placeBid,
   prepareListingDraft,
   settleDueAuctions,
 } from "@/lib/server/listings";
 import { actOnOffer, createOffer } from "@/lib/server/offers";
-import { confirmOrder, expireOrders, getOrderForViewer } from "@/lib/server/orders";
+import { cancelOrder, confirmOrder, expireOrders, getOrderForViewer } from "@/lib/server/orders";
 import {
   buildCertificate,
   verifyCertificateAgainstRegistry,
   verifyCertificateObject,
+  verifyNftCertificate,
 } from "@/lib/server/certificates";
 import { dbRun, resetDbForTests } from "@/lib/server/db";
 import { registryInfo, resetRegistryKeyCacheForTests } from "@/lib/server/signing";
@@ -302,6 +304,9 @@ describe("Frani Mint end-to-end registry", () => {
     expect(completed.status).toBe("completed");
     const detail = await getNftDetail(nftB.id);
     expect(detail?.ownerPubkey).toBe(collector.chainPubkey);
+    const editionCert = await verifyNftCertificate(nftB.id);
+    expect(editionCert.valid).toBe(true);
+    expect(editionCert.current).toBe(true);
   });
 
   it("runs an auction with reserve, anti-snipe, and winner settlement", async () => {
@@ -317,6 +322,9 @@ describe("Frani Mint end-to-end registry", () => {
       minIncrement: "1",
     });
     const { listing } = await createListingFromDraft(collectorAccount, draft.draftId, sign(collector, draft.message));
+    const publicView = await getListingPublic(listing.id);
+    expect(publicView?.listing.hasReserve).toBe(true);
+    expect("reservePrice" in publicView!.listing).toBe(false);
 
     const bidderAccount = (await getAccountByPubkey(auctionBidder.chainPubkey))!;
     const low = await placeBid({
@@ -394,6 +402,13 @@ describe("Frani Mint end-to-end registry", () => {
     const refreshed = await getNftDetail(nftB.id);
     expect(refreshed?.listing?.status).toBe("active");
     expect(refreshed?.ownerPubkey).toBe(collector.chainPubkey);
+
+    // A cancelled checkout can never later be confirmed into an ownership transfer.
+    const retryOrder = await buyNow(listing.id, buyer.chainPubkey);
+    await cancelOrder(retryOrder.id, buyer.chainPubkey);
+    await expect(settleOrder(retryOrder, buyer)).rejects.toThrow(/cancelled/i);
+    const unchanged = await getNftDetail(nftB.id);
+    expect(unchanged?.ownerPubkey).toBe(collector.chainPubkey);
   });
 
   it("extends an auction when a bid arrives inside the final five minutes", async () => {
@@ -415,8 +430,8 @@ describe("Frani Mint end-to-end registry", () => {
       signature: sign(buyer, buildBidMessage({ listingId: listing.id, bidderPubkey: buyer.chainPubkey, amount: "15" })),
     });
     const extended = new Date(bid.listing.expiresAt!).getTime();
-    expect(extended).toBeGreaterThan(Date.now() + 4 * 60 * 1000);
-    expect(extended).toBeLessThan(Date.now() + 7 * 60 * 1000);
+    expect(extended).toBeGreaterThanOrEqual(Date.now() + 6 * 60 * 1000);
+    expect(extended).toBeLessThanOrEqual(Date.now() + 7 * 60 * 1000 + 2000);
   });
 
   it("rejects ownership violations and invalid signatures", async () => {

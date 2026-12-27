@@ -18,21 +18,22 @@ export function WatchlistClient() {
   const [localIds, setLocalIds] = useState<string[]>([]);
   const [localReady, setLocalReady] = useState(false);
 
+  const serverMode = Boolean(account);
+  const { data: studioData, isLoading: studioLoading, mutate: mutateStudio } = useSWR<{ studio: StudioData }>(
+    serverMode ? "/api/studio" : null,
+    (url: string) => apiFetch<{ studio: StudioData }>(url)
+  );
+
   useEffect(() => {
     setLocalIds(getLocalFavorites());
     setLocalReady(true);
     function refresh() {
       setLocalIds(getLocalFavorites());
+      if (serverMode) void mutateStudio();
     }
     window.addEventListener(FAVORITES_EVENT, refresh);
     return () => window.removeEventListener(FAVORITES_EVENT, refresh);
-  }, []);
-
-  const serverMode = Boolean(account);
-  const { data: studioData, isLoading: studioLoading } = useSWR<{ studio: StudioData }>(
-    serverMode ? "/api/studio" : null,
-    (url: string) => apiFetch<{ studio: StudioData }>(url)
-  );
+  }, [serverMode, mutateStudio]);
   const localKey = !serverMode && localReady && localIds.length > 0 ? `/api/nfts?ids=${localIds.join(",")}&limit=100` : null;
   const { data: localData, isLoading: localLoading } = useSWR<{ items: NftCardData[] }>(
     localKey,

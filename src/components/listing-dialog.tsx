@@ -140,6 +140,7 @@ export function ListingDialog({
             <button
               type="button"
               onClick={() => changeSaleType("fixed")}
+              aria-pressed={saleType === "fixed"}
               className={cn(
                 "flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-all",
                 saleType === "fixed"
@@ -154,6 +155,7 @@ export function ListingDialog({
             <button
               type="button"
               onClick={() => changeSaleType("auction")}
+              aria-pressed={saleType === "auction"}
               className={cn(
                 "flex flex-col items-start gap-1 rounded-2xl border p-4 text-left transition-all",
                 saleType === "auction"

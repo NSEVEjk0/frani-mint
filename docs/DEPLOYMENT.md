@@ -109,7 +109,7 @@ The script:
 vercel --prod
 ```
 
-Or push to the connected Git branch. The build runs `next build` with Turbopack and produces dynamic route handlers and server-rendered pages.
+Or connect the GitHub repository in Vercel Project Settings and push to the production branch. The build runs `next build` with Turbopack and produces dynamic route handlers and server-rendered pages.
 
 After deployment:
 

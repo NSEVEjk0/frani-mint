@@ -42,7 +42,7 @@ const SECTIONS = [
       "Creators set their own prices, reserve prices, buyouts, listing durations, and collection royalty percentages within the limits shown in the interface. A listing becomes binding on the seller when a buyer completes checkout and the registry records the transfer.",
       "Checkout requires the buyer to submit UCT transfers directly from their wallet. Payment legs, recipients, and totals are displayed before the buyer approves them. Once a buyer signs the settlement receipt and the registry transfers ownership, the sale is final, subject to any mandatory rights under applicable law.",
       "Offers and bids are expressions of intent recorded in the registry. Accepting an offer creates a time-limited checkout for the bidder. Winning an auction creates a time-limited checkout for the highest bidder above the reserve. Failure to complete payment within the stated window may close the opportunity without a sale.",
-      "If a wallet transfer is sent but the registry confirmation does not complete, the transfer remains part of your wallet history. Contact the seller through the work page so the parties can reconcile the record. On testnet, such reconciliation may require manual review.",
+      "If a wallet transfer is sent but the registry confirmation does not complete, the transfer remains part of your wallet history. Contact the seller directly on Unicity using the address shown on the work page or their profile so the parties can reconcile the record. On testnet, such reconciliation may require manual review.",
     ],
   },
   {

@@ -20,7 +20,7 @@ export function CollectionCard({
   const seed = hashString(collection.id) % 2_000_000_000 || 1;
   return (
     <article className={cn("group surface card-lift flex flex-col overflow-hidden", className)}>
-      <Link href={`/collections/${collection.slug}`} className="block focus-visible:outline-none">
+      <Link href={`/collections/${collection.slug}`} className="block">
         <div className="media-shell relative aspect-[16/9] overflow-hidden">
           {collection.coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element

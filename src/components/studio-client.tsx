@@ -129,7 +129,7 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
   const needsReconnect = wallet?.status === "needs_reconnect";
 
   const { data, error, isLoading, mutate } = useSWR<{ studio: StudioData }>(
-    connected || locked ? "/api/studio" : null,
+    connected ? "/api/studio" : null,
     (url: string) => apiFetch(url),
     { refreshInterval: 30_000, revalidateOnFocus: true }
   );
@@ -160,6 +160,10 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
   }, [connected, account, ensureAuth, mutate]);
 
   useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
     window.history.replaceState(null, "", tab === "collection" ? "/studio" : `/studio?tab=${tab}`);
   }, [tab]);
 
@@ -167,6 +171,10 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
   const needsSignIn = Boolean(error) && (errorMessage.includes("Connect your wallet") || errorMessage.includes("session") || errorMessage.includes("Sign in"));
 
   async function retryAuth() {
+    if (wallet?.status !== "connected") {
+      openConnect(wallet?.status === "locked" ? "unlock" : "choose");
+      return;
+    }
     setAuthBusy(true);
     try {
       await ensureAuth();
@@ -207,6 +215,8 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
     () => (studio?.orders ?? []).filter((o) => o.status === "awaiting_payment"),
     [studio?.orders]
   );
+  const buyerPendingOrders = pendingOrders.filter((o) => o.role === "buyer");
+  const sellerPendingOrders = pendingOrders.filter((o) => o.role === "seller");
   const receivedSorted = useMemo(() => {
     const list = [...(studio?.receivedOffers ?? [])];
     return list.sort((a, b) => {
@@ -345,7 +355,7 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
     {
       label: "Offers received",
       value: `${studio.stats.offersReceived}`,
-      note: `${studio.stats.offersSent} offer${studio.stats.offersSent === 1 ? "" : "s"} awaiting a response from others.`,
+      note: "Pending offers from collectors on works you hold.",
       icon: HandCoins,
     },
     {
@@ -371,8 +381,9 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
       <div className="flex flex-col gap-6 border-b border-border/60 pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="eyebrow mb-3">Creator studio</p>
-          <h1 className="display text-[2.6rem] leading-[1.02] text-foreground sm:text-[3.6rem]">
-            Your studio, at a glance.
+          <h1 className="display text-[2.4rem] leading-[1.04] text-foreground sm:text-[3.3rem]">
+            Manage your collections, listings,
+            <br className="hidden sm:block" /> offers, and sales in one place.
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
             Publish new work, manage every listing and auction, respond to offers, and follow the money from each sale.
@@ -444,9 +455,11 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
         <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/[0.06] px-4 py-3.5 sm:flex-row sm:items-center">
           <p className="flex items-start gap-2.5 text-xs leading-relaxed text-primary/90">
             <Wallet className="mt-0.5 h-4 w-4 shrink-0" />
-            {pendingOrders.length === 1
-              ? "One checkout is waiting for payment. Open it to finish the UCT transfers and claim the work."
-              : `${pendingOrders.length} checkouts are waiting for payment. Open each one to finish its UCT transfers.`}
+            {buyerPendingOrders.length > 0 && sellerPendingOrders.length > 0
+              ? `${buyerPendingOrders.length} checkout${buyerPendingOrders.length === 1 ? "" : "s"} await your payment, and ${sellerPendingOrders.length} sale${sellerPendingOrders.length === 1 ? "" : "s"} await buyer payment.`
+              : buyerPendingOrders.length > 0
+                ? `${buyerPendingOrders.length === 1 ? "One checkout is waiting for your payment. Open it to finish the UCT transfers and claim the work." : `${buyerPendingOrders.length} checkouts are waiting for your payment. Open each one to finish its UCT transfers.`}`
+                : `${sellerPendingOrders.length === 1 ? "A buyer is completing payment for one sale." : `Buyers are completing payment for ${sellerPendingOrders.length} sales.`} Open the orders tab to track them.`}
           </p>
           <Button size="sm" onClick={() => setTab("sales")} className="shrink-0 gap-1.5">
             View orders <ArrowRight className="h-3.5 w-3.5" />
@@ -565,11 +578,11 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
                         {listing.status === "sold" ? (
                           <>Sold for <span className="font-mono text-foreground">{formatUct(listing.soldPrice ?? listing.price)}</span> on {formatDate(listing.soldAt)}</>
                         ) : listing.status === "pending_payment" ? (
-                          <>Buyer checkout at <span className="font-mono text-foreground">{formatUct(listing.price)}</span> · awaiting payment</>
+                          <>Buyer checkout at <span className="font-mono text-foreground">{formatUct(listing.orderPrice ?? listing.highestBidPrice ?? listing.price)}</span> · awaiting payment</>
                         ) : listing.status === "active" ? (
                           <>
                             {listing.saleType === "auction" ? (
-                              <>Starting at <span className="font-mono text-foreground">{formatUct(listing.highestBidPrice ?? listing.price)}</span>{listing.expiresAt ? ` · ends ${formatDate(listing.expiresAt)}` : ""}</>
+                              <>{listing.highestBidPrice ? "Current bid" : "Starting at"} <span className="font-mono text-foreground">{formatUct(listing.highestBidPrice ?? listing.price)}</span>{listing.expiresAt ? ` · ends ${formatDate(listing.expiresAt)}` : ""}</>
                             ) : (
                               <>Listed at <span className="font-mono text-foreground">{formatUct(listing.price)}</span>{listing.expiresAt ? ` · ends ${formatDate(listing.expiresAt)}` : " · open until sold"}</>
                             )}
@@ -588,11 +601,11 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
                         <Button asChild size="sm" variant="outline">
                           <Link href={`/checkout/${listing.orderId}`}>View checkout</Link>
                         </Button>
-                      ) : (
+                      ) : listing.nft.ownerPubkey === currentAccount?.chainPubkey ? (
                         <Button type="button" size="sm" variant="outline" onClick={() => requireConnectedFor(() => setListingNft(listing.nft))}>
                           Relist
                         </Button>
-                      )}
+                      ) : null}
                       <Button asChild size="sm" variant="ghost" className="gap-1">
                         <Link href={`/asset/${listing.nft.id}`}>Open <ArrowRight className="h-3 w-3" /></Link>
                       </Button>

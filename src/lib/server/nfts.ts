@@ -65,7 +65,8 @@ const LISTING_COLUMNS = `
   l.reserve_met AS l_reserve_met,
   l.royalty_bps AS l_royalty_bps,
   l.source AS l_source,
-  l.order_id AS l_order_id
+  l.order_id AS l_order_id,
+  o.price AS l_order_price
 `;
 
 function selectFor(includeReserved: boolean): string {
@@ -90,6 +91,7 @@ function selectFor(includeReserved: boolean): string {
     JOIN fm_accounts cr ON cr.chain_pubkey = n.creator_pubkey
     JOIN fm_accounts ow ON ow.chain_pubkey = n.owner_pubkey
     LEFT JOIN fm_listings l ON l.nft_id = n.id AND l.status IN ${statuses}
+    LEFT JOIN fm_orders o ON o.id = l.order_id
   `;
 }
 
@@ -105,7 +107,7 @@ function rowToCard(row: Row): NftCardData {
         sellerVerified: num(row, "owner_verified") === 1,
         saleType: str(row, "l_sale_type") as "fixed" | "auction",
         price: str(row, "l_price"),
-        reservePrice: optStr(row, "l_reserve_price"),
+        hasReserve: Boolean(optStr(row, "l_reserve_price")),
         buyoutPrice: optStr(row, "l_buyout_price"),
         minIncrement: optStr(row, "l_min_increment"),
         minNextBid:
@@ -136,6 +138,7 @@ function rowToCard(row: Row): NftCardData {
         royaltyBps: num(row, "l_royalty_bps"),
         source: str(row, "l_source", "listing"),
         orderId: optStr(row, "l_order_id"),
+        orderPrice: optStr(row, "l_order_price"),
       }
     : null;
 
@@ -333,8 +336,9 @@ export async function listNftCards(filters: NftListFilters = {}): Promise<Pagina
     args.push(filters.sale);
   }
   if (filters.ids && filters.ids.length > 0) {
-    where.push(`n.id IN (${filters.ids.map(() => "?").join(",")})`);
-    args.push(...filters.ids.slice(0, 100));
+    const ids = filters.ids.slice(0, 100);
+    where.push(`n.id IN (${ids.map(() => "?").join(",")})`);
+    args.push(...ids);
   }
   if (filters.listed) where.push("l.id IS NOT NULL");
   if (filters.unlisted) where.push("l.id IS NULL");
@@ -564,7 +568,7 @@ async function buildListingHistory(rows: Row[]): Promise<NftDetail["listingHisto
       sellerVerified: seller?.verified,
       saleType,
       price: str(row, "price"),
-      reservePrice: optStr(row, "reserve_price"),
+      hasReserve: Boolean(optStr(row, "reserve_price")),
       buyoutPrice: optStr(row, "buyout_price"),
       minIncrement: optStr(row, "min_increment"),
       minNextBid:

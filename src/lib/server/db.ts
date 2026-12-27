@@ -31,6 +31,15 @@ export async function ensureSchema(): Promise<void> {
     schemaPromise = (async () => {
       const db = getDb();
       await db.executeMultiple(SCHEMA);
+      // Additive migrations for registries created before a column existed.
+      const migrations = ["ALTER TABLE fm_orders ADD COLUMN listing_id TEXT"];
+      for (const sql of migrations) {
+        try {
+          await db.execute(sql);
+        } catch {
+          /* column already exists */
+        }
+      }
     })();
   }
   return schemaPromise;
@@ -331,6 +340,7 @@ CREATE TABLE IF NOT EXISTS fm_offers (
 CREATE INDEX IF NOT EXISTS idx_fm_offers_nft ON fm_offers(nft_id, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_fm_offers_bidder ON fm_offers(bidder_pubkey, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_fm_offers_status ON fm_offers(status, expires_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_fm_offers_pending_unique ON fm_offers(nft_id, bidder_pubkey) WHERE status = 'pending';
 
 CREATE TABLE IF NOT EXISTS fm_orders (
   id TEXT PRIMARY KEY,
@@ -342,6 +352,7 @@ CREATE TABLE IF NOT EXISTS fm_orders (
   buyer_address TEXT NOT NULL,
   source TEXT NOT NULL,
   source_id TEXT,
+  listing_id TEXT,
   price TEXT NOT NULL,
   price_base TEXT NOT NULL,
   royalty_bps INTEGER NOT NULL DEFAULT 0,
@@ -359,6 +370,13 @@ CREATE TABLE IF NOT EXISTS fm_orders (
   updated_at TEXT NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_fm_orders_active_nft ON fm_orders(nft_id) WHERE status = 'awaiting_payment';
+CREATE TABLE IF NOT EXISTS fm_payment_proofs (
+  transfer_id TEXT PRIMARY KEY,
+  order_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_fm_payment_proofs_order ON fm_payment_proofs(order_id);
 CREATE INDEX IF NOT EXISTS idx_fm_orders_buyer ON fm_orders(buyer_pubkey, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_fm_orders_seller ON fm_orders(seller_pubkey, status, created_at);
 CREATE INDEX IF NOT EXISTS idx_fm_orders_status ON fm_orders(status, payment_deadline);
@@ -379,6 +397,7 @@ CREATE TABLE IF NOT EXISTS fm_transfers (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_fm_transfers_nft ON fm_transfers(nft_id, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_fm_transfers_order ON fm_transfers(order_id) WHERE order_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS fm_activity (
   id TEXT PRIMARY KEY,

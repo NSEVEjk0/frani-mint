@@ -170,7 +170,9 @@ export async function getStudioData(account: AccountPublic): Promise<StudioData>
   ] = await Promise.all([
     listNftCards({ ownerPubkey: key, includeReserved: true, viewerPubkey: key, limit: 100, sort: "newest" }),
     dbQuery<Row>(
-      `SELECT * FROM fm_listings WHERE seller_pubkey = ? ORDER BY updated_at DESC LIMIT 80`,
+      `SELECT l.*, o.price AS order_price FROM fm_listings l
+       LEFT JOIN fm_orders o ON o.id = l.order_id
+       WHERE l.seller_pubkey = ? ORDER BY l.updated_at DESC LIMIT 80`,
       [key]
     ),
     listOffersForAccount(key),
@@ -247,7 +249,7 @@ export async function getStudioData(account: AccountPublic): Promise<StudioData>
         sellerVerified: account.verified,
         saleType,
         price: str(row, "price"),
-        reservePrice: optStr(row, "reserve_price"),
+        hasReserve: Boolean(optStr(row, "reserve_price")),
         buyoutPrice: optStr(row, "buyout_price"),
         minIncrement: optStr(row, "min_increment"),
         status: str(row, "status") as ListingPublic["status"],
@@ -266,6 +268,7 @@ export async function getStudioData(account: AccountPublic): Promise<StudioData>
         royaltyBps: num(row, "royalty_bps"),
         source: str(row, "source", "listing"),
         orderId: optStr(row, "order_id"),
+        orderPrice: optStr(row, "order_price"),
       };
       return [{ ...listing, nft, order: listing.orderId ? orderMap.get(listing.orderId) ?? null : null }];
     });

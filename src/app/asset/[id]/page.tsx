@@ -21,6 +21,7 @@ import { ActivityFeed } from "@/components/activity-feed";
 import { Avatar } from "@/components/avatar";
 import { VerifiedSeal } from "@/components/verified-seal";
 import { ShareButton } from "@/components/share-button";
+import { AssetFavoriteButton } from "@/components/asset-favorite-button";
 import { SectionHeading } from "@/components/section-heading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,8 +87,9 @@ export default async function AssetPage({ params, searchParams }: { params: Para
   const nft = await getNftDetail(id, viewer);
   if (!nft) notFound();
 
+  const showBids = nft.bids.length > 0 || nft.listing?.saleType === "auction" || nft.listingHistory.some((l) => l.saleType === "auction");
   const tabRaw = first(sp.tab);
-  const tab = ["details", "offers", "provenance", "activity"].includes(tabRaw) ? tabRaw : "details";
+  const tab = ["details", "offers", "provenance", "activity", "bids"].includes(tabRaw) && (tabRaw !== "bids" || showBids) ? tabRaw : "details";
   const isOwner = Boolean(viewer && viewer === nft.ownerPubkey);
   const isCreator = Boolean(viewer && viewer === nft.creatorPubkey);
   const offerViewerRole: "owner" | "bidder" | "none" = isOwner
@@ -116,6 +118,7 @@ export default async function AssetPage({ params, searchParams }: { params: Para
           <span className="truncate text-foreground/80">{nft.name}</span>
         </nav>
         <div className="flex items-center gap-2">
+          <AssetFavoriteButton nftId={nft.id} initialFavorite={Boolean(nft.isFavorite)} />
           <ShareButton title={`${nft.name} on Frani Mint`} text={nft.description || undefined} iconOnly />
           <Button asChild variant="outline" size="sm" className="gap-1.5">
             <Link href={`/verify?nft=${nft.id}`}>
@@ -239,6 +242,7 @@ export default async function AssetPage({ params, searchParams }: { params: Para
       <div className="mt-12 flex flex-wrap items-center gap-1.5 border-b border-border/60 pb-3">
         {[
           { key: "details", label: "Details" },
+          ...(showBids ? [{ key: "bids", label: `Bids · ${nft.bids.length}` }] : []),
           { key: "offers", label: `Offers · ${nft.offers.length}` },
           { key: "provenance", label: "Provenance" },
           { key: "activity", label: "Activity" },
@@ -327,6 +331,52 @@ export default async function AssetPage({ params, searchParams }: { params: Para
           </div>
         ) : null}
 
+        {tab === "bids" ? (
+          <div className="surface p-5 sm:p-7">
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">Bid history for {nft.name}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {nft.listing?.saleType === "auction" && nft.listing.status === "active"
+                    ? `Live auction · minimum next bid ${formatUct(nft.listing.minNextBid ?? nft.listing.price)}${nft.listing.hasReserve ? (nft.listing.reserveMet ? " · reserve met" : " · reserve not yet met") : " · no reserve"}.`
+                    : "Every bid signed by a collector for this work, newest first."}
+                </p>
+              </div>
+              <span className="text-xs text-muted-foreground">{nft.bids.length} bid{nft.bids.length === 1 ? "" : "s"}</span>
+            </div>
+            {nft.bids.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border/70 px-5 py-10 text-center text-sm text-muted-foreground">
+                {nft.listing?.saleType === "auction" && nft.listing.status === "active"
+                  ? `No bids have been placed yet. The starting bid is ${formatUct(nft.listing.price)}.`
+                  : "No bids were recorded for this auction."}
+              </div>
+            ) : (
+              <div className="divide-y divide-border/60">
+                {nft.bids.map((bid) => {
+                  const leading = bid.id === nft.listing?.highestBidId;
+                  return (
+                    <div key={bid.id} className="flex items-center justify-between gap-4 py-3.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar name={bid.bidderName || bid.bidderHandle || "Collector"} src={bid.bidderAvatarUrl} seed={bid.bidderPubkey} size={32} />
+                        <div className="min-w-0">
+                          <Link href={`/creators/${bid.bidderHandle ?? ""}`} className="text-sm font-medium text-foreground hover:text-primary">
+                            {bid.bidderName || (bid.bidderHandle ? `@${bid.bidderHandle}` : shortAddress(bid.bidderAddress, 8, 6))}
+                          </Link>
+                          <p className="mt-0.5 text-[11px] text-muted-foreground">{formatDate(bid.createdAt)}</p>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {leading ? <Badge variant="live" className="gap-1.5"><span className="status-dot" /> Leading</Badge> : null}
+                        <span className="font-mono text-sm text-foreground">{formatUct(bid.amount)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : null}
+
         {tab === "offers" ? (
           <div className="surface p-5 sm:p-7">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
@@ -350,7 +400,7 @@ export default async function AssetPage({ params, searchParams }: { params: Para
           <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="surface p-6 sm:p-8">
               <p className="eyebrow mb-4">Ownership chain</p>
-              <h2 className="display text-3xl text-foreground">Every hand the work has passed through.</h2>
+              <h2 className="display text-3xl text-foreground">See every hand the work has passed through.</h2>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 Each entry below is recorded in the Frani Mint registry and countersigned. The first entry is the mint;
                 later entries represent settled sales, each carrying the buyer&apos;s payment confirmation and the

@@ -22,7 +22,7 @@ The first complete release of Frani Mint: a self-custodial studio and marketplac
 
 - Four-step minting wizard covering collection, artwork, details, and signed review.
 - Collection creation and editing with story, category, cover, mark, website, X handle, and creator royalty between 0% and 15%.
-- Uploaded image pipeline: browser downscale to 1600 px, WebP/JPEG encoding, blur placeholder, server magic-byte validation, 4 MB cap, content-addressed storage, and immutable media delivery.
+- Uploaded image pipeline: browser downscale to 1600 px, WebP/JPEG encoding, blur placeholder, server magic-byte validation, 3 MB cap, content-addressed storage, and immutable media delivery.
 - Deterministic generative art studio with six series (Meridian, Strata, Aperture, Bloom, Signal, Obsidian) and six palettes, live preview, seeds, and per-edition derived traits.
 - AI Horde image generation through a server proxy, and externally hosted video and audio support with posters.
 - Numbered editions up to 50 copies, unique token IDs, edition traits, and per-copy generative seeds.

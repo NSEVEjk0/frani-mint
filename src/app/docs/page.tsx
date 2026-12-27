@@ -227,7 +227,7 @@ export default function DocsPage() {
             <p>
               Each bid is signed by the bidder&apos;s wallet and must meet the current minimum next bid. Bidding has no
               immediate payment: funds stay in the bidder&apos;s wallet until the auction closes and they win. If a bid
-              arrives during the final five minutes, the auction extends by five minutes from that bid. The rule can
+              arrives during the final five minutes, the auction extends by five minutes from its previous closing time. The rule can
               repeat, so the closing price always reflects a real chance for rivals to respond.
             </p>
             <p>
@@ -341,7 +341,7 @@ export default function DocsPage() {
                 },
                 {
                   q: "Can a creator change royalty terms later?",
-                  a: "Royalty terms are snapshotted on each work at mint and on each listing. Editing a collection's default royalty affects future mints and relistings, not works already minted or sales already agreed.",
+                  a: "Royalty terms are snapshotted on each work at mint and again on each listing. Editing a collection's default royalty affects future mints; works already minted keep the royalty recorded when they were created, and sales already agreed keep the terms in their signed order.",
                 },
                 {
                   q: "Can I move a work out of Frani Mint?",
@@ -349,7 +349,7 @@ export default function DocsPage() {
                 },
                 {
                   q: "Is every sale final?",
-                  a: "Once a buyer confirms settlement, ownership transfers and the sale is final in the registry. If a buyer sends UCT and never completes confirmation, the transfer remains visible in their wallet history; contact the seller from the work page so the registry can be reconciled. This is another reason mainnet adoption should add automatic chain verification.",
+                  a: "Once a buyer confirms settlement, ownership transfers and the sale is final in the registry. If a buyer sends UCT and never completes confirmation, the transfer remains visible in their wallet history. Contact the seller directly on Unicity using the address shown on the work page or their profile so the registry can be reconciled. This is another reason mainnet adoption should add automatic chain verification.",
                 },
               ].map((item) => (
                 <details key={item.q} className="group rounded-2xl border border-border/70 bg-card/40 p-5 open:bg-card/60">

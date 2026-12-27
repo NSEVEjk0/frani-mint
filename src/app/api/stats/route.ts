@@ -5,7 +5,7 @@ import { getPlatformStats } from "@/lib/server/stats";
 export const dynamic = "force-dynamic";
 
 export const GET = route(async () => {
-  await runMaintenance();
+  await runMaintenance({ force: true });
   const stats = await getPlatformStats();
   return ok({ stats });
 });

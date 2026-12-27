@@ -103,7 +103,7 @@ Details:
 - `importLocalWallet(mnemonic, password)` follows the same path with a supplied phrase.
 - `unlockLocalWallet(password)` loads the encrypted record from IndexedDB through `Sphere.init({ password })`.
 - `deriveDirectAddressFromPrivateKey` mirrors Unicity's L3 predicate construction: pre-hash the public key, encode the CBOR predicate reference, hash it, prefix two zero bytes, append a four-byte checksum, and format as `DIRECT://`. It matches the Sphere SDK output for the same key.
-- Balance reads use `payments.assets(coinId)`. An empty array while the connection is not `connected` is treated as unknown rather than zero, because the wallet API can fail soft. Confirmed, unconfirmed, and in-flight balances are surfaced separately.
+- Balance reads use `payments.assets(coinId)`. An empty array while the connection is not `connected` is treated as unknown rather than zero, because the wallet API can fail soft. Confirmed balance and pending (unconfirmed plus in-flight) balance are surfaced separately.
 - Sends convert whole UCT to 18-decimal base units and call `payments.send`. `CERTIFICATION_UNCONFIRMED` is treated as sent-pending-confirmation and never retried blindly, preventing double payments.
 - Testnet faucet calls `payments.mint(coinId, 100 × 10¹⁸)` and checks `result.success`.
 
@@ -119,7 +119,7 @@ The mnemonic and private key never leave the browser. Revealing the recovery phr
 
 ## 5. Data model
 
-All Frani Mint tables are prefixed with `fm_` and live in the shared libSQL database. Timestamps are ISO-8601 UTC strings. Monetary amounts are canonical whole-UCT decimal strings (up to six decimal places) at rest, with exact 18-decimal base-unit strings alongside them wherever settlement occurs.
+All Frani Mint tables are prefixed with `fm_` and live in the shared libSQL database. Timestamps are ISO-8601 UTC strings. User-entered prices and listing terms are canonical whole-UCT decimal strings with up to six decimal places; derived payment legs and wallet balances may carry up to eighteen decimal places, and every settlement leg stores an exact integer base-unit string.
 
 ### 5.1 Identity and access
 
@@ -148,7 +148,8 @@ All Frani Mint tables are prefixed with `fm_` and live in the shared libSQL data
 | `fm_listings` | Fixed listings and auctions with seller, terms, status, highest bid, bid count, reserve flag, signature, manifest, order link. |
 | `fm_bids` | Signed auction bids with amounts and timestamps. |
 | `fm_offers` | Offers on works with price, expiry, message, status, acceptance signature, and order link. |
-| `fm_orders` | Checkouts with seller/buyer, source, price, base units, royalty, computed payment legs, status, deadline, proofs, signatures, transaction reference. |
+| `fm_orders` | Checkouts with seller/buyer, source, reserved listing link, price, base units, royalty, computed payment legs, status, deadline, proofs, signatures, transaction reference. |
+| `fm_payment_proofs` | Accepted wallet transfer references with a unique constraint per reference, preventing reuse across legs or orders. |
 | `fm_transfers` | Append-only provenance chain with sender, recipient, price, order link, authorization signature, buyer signature, registry countersignature, and reference. |
 
 ### 5.4 Messaging and history
@@ -164,7 +165,7 @@ Indexes support active listing lookup, per-collector shelves, activity timelines
 
 Minting is a two-step prepare-and-sign protocol so the creator signs exactly what the registry writes.
 
-1. `POST /api/nfts/prepare` validates media ownership, derives the media and metadata digests, builds a canonical master metadata object, and stores a 15-minute draft with a human-readable manifest message.
+1. `POST /api/nfts/prepare` validates that referenced media exists and that the creator owns the target collection, derives the media and metadata digests, builds a canonical master metadata object, and stores a 15-minute draft with a human-readable manifest message. Media is content-addressed and may be reused by any creator who knows its ID.
 2. The client signs the manifest with the wallet.
 3. `POST /api/nfts` verifies the creator signature, expands numbered editions, derives per-token metadata and hashes, inserts tokens, traits, mint transfers, and activity in a single batch, and marks the draft consumed with its result.
 
@@ -181,8 +182,8 @@ Edition behavior:
 
 1. The browser validates the file type and 25 MB limit.
 2. `processImage` decodes the image, scales it to at most 1600 px on the long edge, encodes WebP (falling back to JPEG), and builds a 20 px blur placeholder.
-3. `POST /api/media` decodes the data URL, checks size (4 MB), sniffs JPEG/PNG/WebP magic bytes, computes SHA-256, deduplicates by hash, and stores the bytes in `fm_media`.
-4. `GET /api/media/[id]` serves the content with an immutable one-year cache, `nosniff`, and a sandboxing content security policy.
+3. `POST /api/media` decodes the data URL, checks size (3 MB), sniffs JPEG/PNG/WebP magic bytes, computes SHA-256, deduplicates by hash, and stores the bytes in `fm_media`.
+4. `GET /api/media/[id]` serves the content with an immutable one-year cache, `nosniff`, and a sandboxing content security policy. Uploaded media is authenticated at upload time but content-addressed and reusable: any creator who already knows a media ID can reference the same public bytes in a mint.
 
 Video and audio are referenced by external URL rather than uploaded. The registry stores a digest of the URL as a media reference; the UI validates scheme and displays native controls. Generative work stores its style, palette, and seed; the renderer is deterministic and SSR-safe with rounded coordinates.
 
@@ -198,8 +199,9 @@ prepare → sign → active ──buyer starts checkout──▶ pending_payment
 ```
 
 - A partial unique index allows at most one `active` or `pending_payment` listing per work.
+- Publishing a signed listing draft uses a conditional insert that fails if an active/pending listing or an open checkout appeared after the draft was prepared.
 - Purchase creates an order, then conditionally moves the listing from `active` to `pending_payment`. If that update loses a race, the order is cancelled and the buyer receives a conflict.
-- Cancelling a checkout restores an unexpired listing to `active`; an expired listing becomes `expired`.
+- Cancelling a checkout restores an unexpired fixed listing to `active`; an expired fixed listing becomes `expired`. If a buyout or accepted offer had reserved an auction, the auction returns to `active` so maintenance can settle its highest bid or unsold state. Releasing an order atomically claims the order transition first, and only touches a listing still carrying that order id.
 
 ### 8.2 Auction
 
@@ -214,8 +216,9 @@ active ──bid(s)──▶ active (highest bid, count, reserve flag, optional 
 
 - The minimum next bid is `highestBid + minIncrement`, or the start price when no bid exists.
 - Bids at or above the buyout are rejected with guidance to use Buy Now.
-- A bid within five minutes of the close moves `expires_at` to five minutes from the bid.
-- Settlement runs lazily in `runMaintenance()` on reads and explicitly before transaction routes. A conditional `UPDATE ... WHERE status = 'active'` guards against double settlement.
+- A bid is written with a compare-and-swap condition against the previous highest bid id and the active state, so concurrent bids cannot overwrite a higher one.
+- A bid within five minutes of the close extends the closing time by five minutes from the previous end time, so the auction never closes less than five minutes after the last bid.
+- Settlement runs lazily in `runMaintenance()` on reads and explicitly before transaction routes. The winning branch first claims the listing against the exact highest bid snapshot and expiry it evaluated, then creates the order and links it; a bid that lands first causes the claim to miss and the next pass resolves the newer state.
 - Buyout creates a `buyout` order immediately and moves the listing to `pending_payment`. If the buyer cancels before payment and the original end time has not passed, the auction returns to `active` with its bid history intact.
 
 ### 8.3 Offers
@@ -262,12 +265,12 @@ If a leg fails, completed legs remain saved, and a retry sends only the remainin
 `confirmOrder()` verifies:
 
 - The caller is the buyer; the order is `awaiting_payment` and not past deadline.
-- Proof count, roles, amounts, normalized recipient addresses, non-empty references, and accepted statuses match the order legs.
+- Proof count, roles, amounts, normalized recipient addresses, non-empty references, and accepted wallet statuses (`completed`, `delivered`, `confirmed`, or `pending_confirmation`) match the order legs. Duplicate references within an order or across orders are rejected by `fm_payment_proofs`.
 - The settlement signature recovers the buyer's public key over the exact proof list.
 - The work is still owned by the order's seller.
 - The seller's authorization exists (listing signature, buyout listing signature, or offer acceptance signature).
 
-In one batch it marks the order complete, transfers the work to the buyer, marks the listing sold, completes or rejects related offers, inserts the countersigned transfer, and appends a sale activity entry. It then creates notifications for seller, buyer, and a distinct creator royalty recipient.
+In one transactional batch, guarded throughout by the order still being `awaiting_payment` with an unexpired deadline, it transfers the work to the buyer, marks the listing sold, completes or rejects related offers, inserts the countersigned transfer, records the payment proof references, and appends a sale activity entry. The order status changes to `completed` as the final guarded statement; if the guard matched no row, no ownership or provenance write takes effect and the caller receives a conflict. It then creates notifications for seller, buyer, and a distinct creator royalty recipient.
 
 ## 10. Provenance certificates
 

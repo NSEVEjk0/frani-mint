@@ -156,7 +156,9 @@ export default async function HomePage() {
                             : "Status"}
                         </p>
                         <p className="mt-0.5 font-mono text-lg text-white">
-                          {heroListing ? formatUct(heroListing.price) : "Unlisted"}
+                          {heroListing
+                            ? formatUct(heroIsAuction ? heroListing.highestBidPrice ?? heroListing.price : heroListing.price)
+                            : "Unlisted"}
                         </p>
                         {heroListing?.expiresAt ? (
                           <p className="mt-0.5 text-[10px] text-white/60">
@@ -216,13 +218,13 @@ export default async function HomePage() {
         <div className="border-y border-border/60 bg-card/25">
           <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-5 py-9 sm:grid-cols-4 sm:px-8">
             {[
-              { value: compactNumber(stats.works), label: "Signed works", note: "Minted on Unicity" },
-              { value: compactNumber(stats.collections), label: "Collections", note: "Curated and artist-led" },
-              { value: compactNumber(stats.creators), label: "Studios", note: "Independent practices" },
+              { value: compactNumber(stats.works), label: "Signed works", note: "Every work is signed at mint on Unicity." },
+              { value: compactNumber(stats.collections), label: "Collections", note: "Curated and artist-led bodies of work." },
+              { value: compactNumber(stats.creators), label: "Studios", note: "Independent practices publishing here." },
               {
                 value: stats.volume === "0" ? "0" : `${formatUctNumber(stats.volume, 2)}`,
                 label: "UCT volume",
-                note: "Settled to date",
+                note: "Settled directly in UCT to date.",
               },
             ].map((metric, i) => (
               <div key={metric.label} className={i > 0 ? "sm:border-l sm:border-border/60 sm:pl-8" : ""}>
@@ -409,7 +411,7 @@ export default async function HomePage() {
                     <div className="flex items-start justify-between gap-4 border-b border-border/50 pb-2.5">
                       <span className="text-muted-foreground">Metadata digest</span>
                       <span className="truncate font-mono text-[11px] text-foreground">
-                        {(hero?.metadataHash ?? "8f3a9c2e57d4b1a0e6c9").slice(0, 18)}…
+                        {hero ? `${hero.metadataHash.slice(0, 18)}…` : "Awaiting the first mint"}
                       </span>
                     </div>
                     <div className="flex items-start justify-between gap-4 border-b border-border/50 pb-2.5">
@@ -426,7 +428,7 @@ export default async function HomePage() {
                   <p className="text-primary/90">franimint-cert/1 · Unicity testnet2</p>
                   <p className="mt-1 flex items-center gap-2">
                     <span className="text-foreground/70">creator</span>{" "}
-                    <span className="truncate">{(hero?.creatorAddress ?? "DIRECT://00004991eaa4eb3af40845b8b1073e632fd39065373093dedd41bb77f6d99793f60c185bb09e").slice(0, 44)}…</span>
+                    <span className="truncate">{hero ? `${hero.creatorAddress.slice(0, 44)}…` : "No creator minted yet"}</span>
                   </p>
                   <p className="mt-2 text-foreground/60">
                     Verified offline with the registry public key published at /api/registry.

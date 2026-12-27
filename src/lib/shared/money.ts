@@ -20,9 +20,11 @@ export function normalizeUctInput(input: string): string | null {
 
 /** Parse a whole-UCT decimal string into integer base units. */
 export function toBaseUnits(input: string): bigint {
-  const normalized = normalizeUctInput(input);
-  if (!normalized) throw new Error("Invalid UCT amount");
-  const [whole, frac = ""] = normalized.split(".");
+  const value = String(input ?? "").trim();
+  // Internal values (balances, royalty splits) may carry up to 18 decimal
+  // places; user input validation still restricts prices to six.
+  if (!/^(?:0|[1-9]\d*)(?:\.\d{1,18})?$/.test(value)) throw new Error("Invalid UCT amount");
+  const [whole, frac = ""] = value.split(".");
   return BigInt(whole) * UCT_BASE + BigInt(frac.padEnd(UCT_DECIMALS, "0"));
 }
 
@@ -86,7 +88,7 @@ export function formatUct(amount: string | null | undefined, options?: { compact
     if (whole >= 1_000_000) return `${(whole / 1_000_000).toFixed(1)}M UCT`;
     if (whole >= 1_000) return `${(whole / 1_000).toFixed(1)}K UCT`;
   }
-  return `${fromBaseUnitsDisplay(base, 4)} UCT`;
+  return `${fromBaseUnitsDisplay(base, UCT_DECIMALS)} UCT`;
 }
 
 export function formatUctNumber(amount: string | null | undefined, maxDecimals = 4): string {

@@ -39,7 +39,7 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
   const [copiedKey, setCopiedKey] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
-  const { data: registry } = useSWR<RegistryInfo>("/api/registry", (url: string) => apiFetch<RegistryInfo>(url));
+  const { data: registry, error: registryError } = useSWR<RegistryInfo>("/api/registry", (url: string) => apiFetch<RegistryInfo>(url));
 
   const verifyNft = useCallback(async (id: string) => {
     const clean = id.trim();
@@ -96,6 +96,7 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
   async function handleFile(file: File | undefined | null) {
     if (!file) return;
     setError("");
+    setResult(null);
     try {
       const text = await file.text();
       setJsonText(text);
@@ -144,14 +145,12 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 max-w-3xl">
         <p className="eyebrow mb-4">Certificate verifier</p>
-        <h1 className="display text-[2.7rem] leading-[1.02] text-foreground sm:text-[3.8rem]">
-          Trust the signature,
-          <br className="hidden sm:block" /> not the website.
+        <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
+          Verify every signature behind
+          <br className="hidden sm:block" /> a work before you trust it.
         </h1>
         <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-          Every work on Frani Mint carries a provenance certificate: a JSON document that binds the creator&apos;s
-          manifest, the metadata digest, the full ownership chain, and a registry countersignature. Verify an asset ID
-          against the live registry or drop in a downloaded certificate file to check it offline.
+          Every work on Frani Mint carries a provenance certificate: a JSON document that binds the creator&apos;s manifest, the metadata and media digests, the full ownership chain, and a registry countersignature. Verify an asset ID against the live registry or upload a downloaded certificate to check the registry signature, creator manifest, digests, transfer countersignatures, and live ownership.
         </p>
       </div>
 
@@ -161,14 +160,14 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => { setMode("id"); setError(""); }}
+                onClick={() => { setMode("id"); setError(""); setResult(null); }}
                 className={cn("chip px-4 py-2 text-[13px]", mode === "id" && "chip-active")}
               >
                 <Search className="h-3.5 w-3.5" /> Verify by asset ID
               </button>
               <button
                 type="button"
-                onClick={() => { setMode("json"); setError(""); }}
+                onClick={() => { setMode("json"); setError(""); setResult(null); }}
                 className={cn("chip px-4 py-2 text-[13px]", mode === "json" && "chip-active")}
               >
                 <FileJson className="h-3.5 w-3.5" /> Verify a certificate file
@@ -274,7 +273,7 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
                       {result.valid
                         ? result.current
                           ? "The creator signature, metadata digest, transfer chain, and registry countersignature all verify, and the owner matches the live registry."
-                          : "Every signature on the document is valid. The work has since changed hands or metadata, so open the live asset page for its current certificate."
+                          : "The registry signature, creator manifest, metadata and media digests, transfer countersignatures, and owner chain all verify. The work has since changed hands or metadata, so open the live asset page for its current certificate."
                         : "One or more signatures, hashes, or registry checks did not pass. Treat the document as unverified until the issues below are resolved."}
                     </p>
                   </div>
@@ -375,7 +374,11 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
               </div>
             ) : (
               <div className="mt-4 rounded-xl border border-border/70 bg-background/45 p-3.5 text-xs text-muted-foreground">
-                {registry === undefined ? "Loading registry information…" : "The registry key is not available on this deployment."}
+                {registryError
+                  ? "The registry public key could not be loaded. Verification checks will still run, but compare the key with the repository documentation before trusting it."
+                  : registry === undefined
+                    ? "Loading registry information…"
+                    : "The registry key is not available on this deployment."}
               </div>
             )}
           </div>

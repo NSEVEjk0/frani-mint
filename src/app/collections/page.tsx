@@ -56,9 +56,9 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-12 max-w-3xl">
         <p className="eyebrow mb-4">Collections</p>
-        <h1 className="display text-[2.7rem] leading-[1.02] text-foreground sm:text-[4rem]">
-          Bodies of work,
-          <br className="hidden sm:block" /> kept intact.
+        <h1 className="display text-[2.6rem] leading-[1.03] text-foreground sm:text-[3.6rem]">
+          Explore collections that keep
+          <br className="hidden sm:block" /> a body of work together.
         </h1>
         <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           A Frani Mint collection gathers related works under one creator, one dedication, and one set of royalty

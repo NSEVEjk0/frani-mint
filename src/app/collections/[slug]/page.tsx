@@ -118,7 +118,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
     const next = new Map(selectedTraits);
     if (next.get(type) === value) next.delete(type);
     else next.set(type, value);
-    return buildHref({ traits: next, offset: 0 });
+    return buildHref({ tab: "items", traits: next, offset: 0 });
   }
 
   return (

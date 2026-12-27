@@ -37,7 +37,10 @@ export const GET = route(async (req: NextRequest) => {
     minPrice: url.searchParams.get("min") ?? undefined,
     maxPrice: url.searchParams.get("max") ?? undefined,
     featured: url.searchParams.get("featured") === "1",
-    ids: url.searchParams.getAll("id").flatMap((v) => v.split(",")).map((v) => v.trim()).filter(Boolean),
+    ids: [...url.searchParams.getAll("id"), ...url.searchParams.getAll("ids")]
+      .flatMap((v) => v.split(","))
+      .map((v) => v.trim())
+      .filter(Boolean),
     sort: (SORTS.has(sortParam) ? sortParam : "newest") as NonNullable<Parameters<typeof listNftCards>[0]>["sort"],
     traits: [...traitMap.entries()].map(([traitType, values]) => ({ traitType, values })),
     limit: Number(url.searchParams.get("limit") ?? 24),

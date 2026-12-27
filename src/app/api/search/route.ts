@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = route(async (req: NextRequest) => {
   const viewer = await readOptionalPubkey();
-  const q = req.nextUrl.searchParams.get("q") ?? "";
+  const q = (req.nextUrl.searchParams.get("q") ?? "").slice(0, 80);
   const result = await searchAll(q, viewer);
   return ok(result);
 });

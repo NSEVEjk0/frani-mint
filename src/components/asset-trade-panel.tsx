@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -17,7 +17,7 @@ import {
 import { toast } from "sonner";
 import type { NftDetail } from "@/lib/shared/types";
 import { formatUct } from "@/lib/shared/money";
-import { formatDate } from "@/lib/shared/format";
+import { formatDate, shortAddress } from "@/lib/shared/format";
 import { apiFetch } from "@/lib/client/api";
 import { useWallet } from "@/components/providers/wallet-provider";
 import { Countdown } from "@/components/countdown";
@@ -47,6 +47,14 @@ export function AssetTradePanel({ nft }: { nft: NftDetail }) {
   const isAuction = listing?.saleType === "auction" && active;
   const isFixed = listing?.saleType === "fixed" && active;
   const isBuyerInReserved = reserved && walletPubkey === listing?.buyerPubkey;
+
+  useEffect(() => {
+    if (!listing || !["active", "pending_payment"].includes(listing.status)) return;
+    if (!listing.expiresAt) return;
+    const remaining = new Date(listing.expiresAt).getTime() - Date.now();
+    const timer = window.setTimeout(() => router.refresh(), Math.max(500, remaining + 600));
+    return () => window.clearTimeout(timer);
+  }, [listing, router]);
 
   function requireWallet(): boolean {
     if (connected) return true;
@@ -137,7 +145,7 @@ export function AssetTradePanel({ nft }: { nft: NftDetail }) {
                 <Badge variant="live" className="gap-1.5 border-primary/30">
                   <span className="status-dot animate-pulse-soft" /> Live auction
                 </Badge>
-                {listing.reservePrice ? (
+                {listing.hasReserve ? (
                   <Badge variant={listing.reserveMet ? "success" : "warning"}>
                     {listing.reserveMet ? "Reserve met" : "Reserve not met"}
                   </Badge>
@@ -166,6 +174,22 @@ export function AssetTradePanel({ nft }: { nft: NftDetail }) {
               <p className="mt-0.5 font-mono text-foreground">{formatUct(listing.minNextBid ?? listing.price)}</p>
             </div>
           </div>
+
+          {listing.highestBidderPubkey ? (() => {
+            const leading = nft.bids.find((b) => b.id === listing.highestBidId);
+            const label = leading?.bidderName ?? leading?.bidderHandle ?? shortAddress(listing.highestBidderPubkey, 10, 6);
+            return (
+              <p className="mt-3 text-xs text-muted-foreground">
+                Leading bidder:{" "}
+                {leading?.bidderHandle ? (
+                  <Link href={`/creators/${leading.bidderHandle}`} className="text-foreground hover:text-primary">{label}</Link>
+                ) : (
+                  <span className="text-foreground">{label}</span>
+                )}{" "}
+                at <span className="font-mono text-foreground">{formatUct(listing.highestBidPrice ?? listing.price)}</span>.
+              </p>
+            );
+          })() : null}
 
           {isOwner ? (
             <div className="mt-5 space-y-3">
@@ -245,7 +269,7 @@ export function AssetTradePanel({ nft }: { nft: NftDetail }) {
       {reserved && listing ? (
         <>
           <Badge variant="warning" className="mb-3">Checkout in progress</Badge>
-          <p className="font-mono text-[1.75rem] leading-none text-foreground">{formatUct(listing.price)}</p>
+          <p className="font-mono text-[1.75rem] leading-none text-foreground">{formatUct(listing.orderPrice ?? listing.highestBidPrice ?? listing.price)}</p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             {isBuyerInReserved
               ? "Your checkout is waiting for payment. Open it to finish the UCT transfers and claim the work."

@@ -62,7 +62,7 @@ export const MAX_EDITION_SIZE = 50;
 export const DEFAULT_ROYALTY_BPS = 500;
 export const MAX_ROYALTY_BPS = 1500;
 export const MAX_TRAITS = 12;
-export const MAX_MEDIA_BYTES = 4 * 1024 * 1024;
+export const MAX_MEDIA_BYTES = 3 * 1024 * 1024;
 export const MAX_IMAGE_DIMENSION = 1600;
 
 export const RESERVED_HANDLES = new Set([

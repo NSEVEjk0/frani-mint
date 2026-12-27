@@ -449,7 +449,7 @@ async function main() {
   console.log(`  Featured works: ${COLLECTIONS.reduce((sum, c) => sum + c.works.filter((w) => w.featured).length, 0)}`);
   console.log(`  Listings: ${fixedCount} fixed · ${auctionCount} auctions`);
   console.log(`  Certificates verified: ${verified}`);
-  console.log(`  Home: http://localhost:3210/ (or the deployed URL)`);
+  console.log(`  Home: https://frani-mint.vercel.app/`);
   resetDbForTests();
 }
 

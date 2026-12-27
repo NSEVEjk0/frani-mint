@@ -70,16 +70,16 @@ export async function saveMediaBytes(input: {
   const { bytes } = input;
   if (!bytes.length) throw badRequest("The uploaded image is empty.", "EMPTY_MEDIA");
   if (bytes.length > MAX_MEDIA_BYTES) {
-    throw badRequest("The image is larger than 4 MB after compression. Choose a smaller file.", "MEDIA_TOO_LARGE");
+    throw badRequest("The image is larger than 3 MB after compression. Choose a smaller file.", "MEDIA_TOO_LARGE");
   }
   const detected = sniffMime(bytes);
-  const mime = input.mime && ALLOWED_MIME.has(input.mime) ? input.mime : detected;
-  if (!mime || !ALLOWED_MIME.has(mime)) {
-    throw badRequest("Upload a JPEG, PNG, or WebP image.", "UNSUPPORTED_MEDIA");
+  if (!detected) {
+    throw badRequest("The uploaded file is not a valid JPEG, PNG, or WebP image.", "UNSUPPORTED_MEDIA");
   }
-  if (detected && detected !== mime) {
+  if (input.mime && ALLOWED_MIME.has(input.mime) && input.mime !== detected) {
     throw badRequest("The image content does not match its declared file type.", "MEDIA_MISMATCH");
   }
+  const mime = detected;
   const id = sha256Hex(bytes);
   const existing = await dbOne<Row>(`SELECT * FROM fm_media WHERE id = ?`, [id]);
   if (existing) return rowToSaved(existing);
@@ -120,7 +120,7 @@ export async function saveMediaFromDataUrl(input: {
   const mime = match[1].toLowerCase();
   const base64 = match[2].replace(/\s+/g, "");
   if (base64.length > Math.ceil((MAX_MEDIA_BYTES * 4) / 3) + 1024) {
-    throw badRequest("The image is larger than 4 MB after compression. Choose a smaller file.", "MEDIA_TOO_LARGE");
+    throw badRequest("The image is larger than 3 MB after compression. Choose a smaller file.", "MEDIA_TOO_LARGE");
   }
   let bytes: Buffer;
   try {

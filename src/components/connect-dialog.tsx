@@ -43,6 +43,7 @@ export function ConnectDialog() {
     importWallet,
     connectExisting,
     unlockWallet,
+    disconnectWallet,
     confirmBackup,
   } = useWallet();
   const [mode, setMode] = useState<Mode>("choose");
@@ -55,6 +56,8 @@ export function ConnectDialog() {
   const [acknowledged, setAcknowledged] = useState(false);
   const [backupPhrase, setBackupPhrase] = useState("");
   const [savedConfirmed, setSavedConfirmed] = useState(false);
+  const [confirmForget, setConfirmForget] = useState(false);
+  const [forgetting, setForgetting] = useState(false);
   const [transport, setTransport] = useState<{ available: boolean; reason?: string } | null>(null);
 
   useEffect(() => {
@@ -65,6 +68,7 @@ export function ConnectDialog() {
     setConfirmPassword("");
     setAcknowledged(false);
     setSavedConfirmed(false);
+    setConfirmForget(false);
     setShowPassword(false);
     setMode(connectIntent);
     setTransport(detectWalletTransport());
@@ -160,6 +164,7 @@ export function ConnectDialog() {
       await unlockWallet(password);
       closeConnect();
       setPassword("");
+      setConfirmForget(false);
       toast.success("Wallet unlocked.");
     } catch (err) {
       setError(friendlyError(err));
@@ -385,10 +390,49 @@ export function ConnectDialog() {
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 {busy ? "Unlocking…" : "Unlock wallet"}
               </Button>
-              <p className="text-center text-[11.5px] leading-relaxed text-muted-foreground">
-                Forgotten your password? You can restore the same wallet with its recovery phrase after disconnecting
-                the saved wallet from this browser.
-              </p>
+              {!confirmForget ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmForget(true)}
+                  disabled={busy}
+                  className="mx-auto block text-[11.5px] text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+                >
+                  Forgotten your password? Remove the saved wallet from this browser
+                </button>
+              ) : (
+                <div className="rounded-xl border border-destructive/30 bg-destructive/[0.06] p-3.5 text-left">
+                  <p className="text-xs leading-relaxed text-red-100/90">
+                    Removing the saved wallet deletes its encrypted local record. Your collectibles and wallet remain on
+                    Unicity and can be restored with your recovery phrase. Make sure you have that phrase before
+                    continuing.
+                  </p>
+                  <div className="mt-3 flex flex-wrap justify-end gap-2">
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmForget(false)} disabled={forgetting}>
+                      Keep wallet
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      disabled={forgetting}
+                      onClick={async () => {
+                        setForgetting(true);
+                        try {
+                          await disconnectWallet();
+                          closeConnect();
+                          toast.success("Saved wallet removed. Import your recovery phrase to restore it.");
+                        } catch (err) {
+                          setError(friendlyError(err));
+                        } finally {
+                          setForgetting(false);
+                        }
+                      }}
+                    >
+                      {forgetting ? "Removing…" : "Remove wallet"}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           </>
         ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -66,11 +66,16 @@ export function ExploreControls({
 }) {
   const router = useRouter();
   const [filters, setFilters] = useState<ExploreFilters>(initial);
+  const filtersRef = useRef(filters);
   const [pending, startTransition] = useTransition();
 
   useEffect(() => {
     setFilters(initial);
   }, [initial]);
+
+  useEffect(() => {
+    filtersRef.current = filters;
+  }, [filters]);
 
   function navigate(next: ExploreFilters) {
     const href = buildQuery(next);
@@ -87,7 +92,7 @@ export function ExploreControls({
 
   useEffect(() => {
     if (filters.q === initial.q) return;
-    const timer = window.setTimeout(() => navigate(filters), 380);
+    const timer = window.setTimeout(() => navigate(filtersRef.current), 380);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.q]);
@@ -164,6 +169,7 @@ export function ExploreControls({
               key={tab.value}
               type="button"
               onClick={() => update({ tab: tab.value })}
+              aria-pressed={filters.tab === tab.value}
               className={cn("chip shrink-0 px-4 py-2 text-[13px]", filters.tab === tab.value && "chip-active")}
             >
               {tab.label}

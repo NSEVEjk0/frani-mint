@@ -8,12 +8,14 @@ export function Pagination({
   offset,
   buildHref,
   className,
+  itemLabel = "works",
 }: {
   total: number;
   limit: number;
   offset: number;
   buildHref: (offset: number) => string;
   className?: string;
+  itemLabel?: string;
 }) {
   if (total <= limit) return null;
   const start = total === 0 ? 0 : offset + 1;
@@ -26,7 +28,7 @@ export function Pagination({
     <div className={cn("mt-10 flex flex-col items-center justify-between gap-4 border-t border-border/60 pt-6 sm:flex-row", className)}>
       <p className="text-xs text-muted-foreground">
         Showing <span className="font-mono text-foreground">{start}–{end}</span> of{" "}
-        <span className="font-mono text-foreground">{total}</span> works
+        <span className="font-mono text-foreground">{total}</span> {itemLabel}
       </p>
       <div className="flex items-center gap-2">
         {hasPrev ? (

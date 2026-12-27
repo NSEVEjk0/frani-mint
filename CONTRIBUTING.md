@@ -61,7 +61,7 @@ Node.js 22 is recommended. The test suite runs against a temporary file database
 - Use existing primitives in `src/components/ui` and shared components before adding new patterns.
 - New screens must work at 360 px width, have sensible loading and empty states, and respect reduced motion.
 - Avoid marketing hype and unexplained jargon. Label clues should be plain.
-- Do not add AI attribution, generated-code badges, or placeholder copy.
+- Do not add tool or generator attribution, generated-code badges, or placeholder copy.
 
 ### Accessibility
 

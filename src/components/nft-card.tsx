@@ -8,7 +8,7 @@ import type { NftCardData } from "@/lib/shared/types";
 import { formatUct } from "@/lib/shared/money";
 import { shortAddress } from "@/lib/shared/format";
 import { apiFetch } from "@/lib/client/api";
-import { isLocallyFavorite, toggleLocalFavorite } from "@/lib/client/favorites";
+import { FAVORITES_EVENT, isLocallyFavorite, toggleLocalFavorite } from "@/lib/client/favorites";
 import { useWallet } from "@/components/providers/wallet-provider";
 import { NftMedia } from "@/components/nft-media";
 import { Countdown } from "@/components/countdown";
@@ -21,7 +21,7 @@ function listingLabel(nft: NftCardData): { label: string; value: string; sub?: R
   const listing = nft.listing;
   if (listing && (listing.status === "active" || listing.status === "pending_payment")) {
     if (listing.status === "pending_payment") {
-      return { label: "Reserved", value: formatUct(listing.saleType === "auction" && listing.highestBidPrice ? listing.highestBidPrice : listing.price) };
+      return { label: "Reserved", value: formatUct(listing.orderPrice ?? (listing.saleType === "auction" && listing.highestBidPrice ? listing.highestBidPrice : listing.price)) };
     }
     if (listing.saleType === "auction") {
       return {
@@ -68,8 +68,8 @@ export function NftCard({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setFavorite(nft.isFavorite || isLocallyFavorite(nft.id));
-  }, [nft.id, nft.isFavorite]);
+    setFavorite(wallet?.status === "connected" ? nft.isFavorite : nft.isFavorite || isLocallyFavorite(nft.id));
+  }, [nft.id, nft.isFavorite, wallet?.status]);
 
   async function handleFavorite(event: React.MouseEvent) {
     event.preventDefault();
@@ -88,6 +88,7 @@ export function NftCard({
         method: "POST",
       });
       setFavorite(result.favorited);
+      window.dispatchEvent(new CustomEvent(FAVORITES_EVENT));
     } catch (error) {
       setFavorite(previous);
       toast.error(error instanceof Error ? error.message : "Could not update your saved works.");
@@ -99,6 +100,10 @@ export function NftCard({
   function handleGuestFavorite(event: React.MouseEvent) {
     event.preventDefault();
     event.stopPropagation();
+    if (wallet && wallet.status !== "connected") {
+      openConnect(wallet.status === "locked" ? "unlock" : "choose");
+      return;
+    }
     const next = toggleLocalFavorite(nft.id);
     setFavorite(next);
   }
@@ -111,7 +116,7 @@ export function NftCard({
 
   return (
     <article className={cn("group surface card-lift relative flex flex-col overflow-hidden", className)}>
-      <Link href={href} className="relative block focus-visible:outline-none" aria-label={`View ${nft.name}`}>
+      <Link href={href} className="relative block rounded-2xl" aria-label={`View ${nft.name}`}>
         <div className={cn("media-shell relative aspect-square w-full overflow-hidden", compact && "aspect-[4/3]")}>
           <div className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]">
             <NftMedia nft={nft} priority={priority} />
@@ -204,7 +209,7 @@ export function NftCard({
           </p>
         ) : null}
 
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-border/60 pt-4 [margin-top:1.25rem]">
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-border/60 pt-4">
           <div className="min-w-0">
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               {price.label}

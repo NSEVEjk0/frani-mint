@@ -75,7 +75,8 @@ export async function createOffer(
   const id = newId("off", 10);
   const expiresAt = new Date(Date.now() + input.expiresInHours * 3_600_000).toISOString();
   const owner = await getAccountByPubkey(nft.ownerPubkey);
-  await dbBatch([
+  try {
+    await dbBatch([
     {
       sql: `INSERT INTO fm_offers
         (id, nft_id, listing_id, bidder_pubkey, bidder_address, price, message, status, expires_at,
@@ -110,7 +111,14 @@ export async function createOffer(
       });
       return { sql: act.sql, args: act.args };
     })(),
-  ]);
+    ]);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/UNIQUE|constraint/i.test(message)) {
+      throw conflict("You already have a pending offer on this work. Withdraw it before making another.", "OFFER_EXISTS");
+    }
+    throw error;
+  }
   if (owner) {
     await createNotification({
       accountPubkey: owner.chainPubkey,
@@ -285,7 +293,29 @@ export async function actOnOffer(input: {
   void listingReserved;
 
   const bidder = await getAccountByPubkey(str(row, "bidder_pubkey"));
-  const act = activityStatement({
+
+  // Claim the offer only after the order and listing reservation exist. If a
+  // concurrent withdraw, decline, expiry, or second acceptance won the race,
+  // unwind this attempt completely instead of leaving a phantom checkout.
+  const claimedOffer = await dbRun(
+    `UPDATE fm_offers SET status = 'accepted', accept_signature = ?, order_id = ?, updated_at = ?
+     WHERE id = ? AND status = 'pending' AND expires_at > ?`,
+    [signature, order.id, now, input.offerId, now]
+  );
+  if (claimedOffer.rowsAffected !== 1) {
+    await dbRun(`UPDATE fm_orders SET status = 'cancelled', updated_at = ? WHERE id = ?`, [now, order.id]);
+    if (activeListing) {
+      await dbRun(
+        `UPDATE fm_listings
+         SET status = 'active', order_id = NULL, buyer_pubkey = NULL, buyer_address = NULL, updated_at = ?
+         WHERE id = ? AND status = 'pending_payment' AND order_id = ?`,
+        [now, str(activeListing, "id"), order.id]
+      );
+    }
+    throw conflict("This offer is no longer pending. Refresh and try again.", "OFFER_NOT_PENDING");
+  }
+
+  await logActivity({
     type: "offer_accepted",
     actorPubkey: input.account.chainPubkey,
     actorAddress: input.account.directAddress,
@@ -298,14 +328,6 @@ export async function actOnOffer(input: {
     title: `Accepted an offer on ${nftName}`,
     detail: `${input.account.displayName} accepted ${bidder?.displayName ?? "a collector"}'s offer of ${price} UCT for ${nftName}. Payment is due within 24 hours.`,
   });
-  await dbBatch([
-    {
-      sql: `UPDATE fm_offers SET status = 'accepted', accept_signature = ?, order_id = ?, updated_at = ?
-            WHERE id = ? AND status = 'pending'`,
-      args: [signature, order.id, now, input.offerId],
-    },
-    { sql: act.sql, args: act.args },
-  ]);
 
   if (bidder) {
     await createNotification({

@@ -41,11 +41,14 @@ export function OfferList({
   onChanged?: () => void;
 }) {
   const router = useRouter();
-  const { wallet, ensureAuth, signMessage } = useWallet();
+  const { wallet, ensureAuth, signMessage, openConnect } = useWallet();
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function act(offer: OfferPublic, action: "accept" | "reject" | "withdraw") {
-    if (!wallet || wallet.status !== "connected") return;
+    if (!wallet || wallet.status !== "connected") {
+      openConnect(wallet?.status === "locked" ? "unlock" : "choose");
+      return;
+    }
     setBusyId(offer.id);
     try {
       await ensureAuth();
@@ -86,7 +89,11 @@ export function OfferList({
   if (offers.length === 0) {
     return (
       <div className={cn("rounded-2xl border border-dashed border-border/70 px-5 py-10 text-center text-sm text-muted-foreground", className)}>
-        No offers yet. Collectors can make an offer from the work page at any time.
+        {viewerRole === "bidder"
+          ? "You have not sent any offers yet. Open any work and choose Make an offer to send a proposal to its owner."
+          : viewerRole === "owner"
+            ? "No offers yet. Collectors can make an offer from the work page at any time."
+            : "No offers yet."}
       </div>
     );
   }

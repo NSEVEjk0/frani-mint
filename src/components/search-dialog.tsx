@@ -21,10 +21,10 @@ import { GenerativeArt } from "@/components/generative-art";
 import { hashString } from "@/lib/shared/generative";
 
 const SUGGESTIONS = [
-  { label: "Generative art", href: "/explore?sale=fixed", icon: Sparkles },
+  { label: "Buy now", href: "/explore?tab=fixed", icon: Sparkles },
   { label: "Live auctions", href: "/auctions", icon: Sparkles },
   { label: "Top collections", href: "/collections", icon: Sparkles },
-  { label: "Featured creators", href: "/collections?view=creators", icon: Users },
+  { label: "Creators", href: "/creators", icon: Users },
 ];
 
 export function SearchDialog({
@@ -102,7 +102,7 @@ export function SearchDialog({
         <DialogDescription className="sr-only">
           Search for works, collections, and creators across the marketplace.
         </DialogDescription>
-        <div className="flex items-center gap-3 border-b border-border/70 px-5 py-4">
+        <div className="flex items-center gap-3 border-b border-border/70 px-5 py-4 pr-12">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <Input
             ref={inputRef}
@@ -252,6 +252,15 @@ export function SearchDialog({
                   </div>
                 </div>
               ) : null}
+
+              <Link
+                href={`/explore?q=${encodeURIComponent(query.trim())}`}
+                onClick={() => onOpenChange(false)}
+                className="flex items-center justify-between rounded-xl border border-border/70 px-3.5 py-2.5 text-xs font-medium text-primary transition-colors hover:border-primary/40 hover:text-foreground"
+              >
+                View all matches in Explore
+                <span className="inline-flex items-center gap-1">Open search <Search className="h-3 w-3" /></span>
+              </Link>
             </div>
           ) : null}
         </div>

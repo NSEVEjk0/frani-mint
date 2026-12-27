@@ -120,12 +120,12 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
   }, [orderId, loadOrder]);
 
   useEffect(() => {
-    if (!order || order.status !== "awaiting_payment") return;
+    if (!order || order.status !== "awaiting_payment" || paying || confirming) return;
     const timer = window.setInterval(() => {
       void loadOrder();
     }, 8000);
     return () => window.clearInterval(timer);
-  }, [order, loadOrder]);
+  }, [order, loadOrder, paying, confirming]);
 
   const connected = wallet?.status === "connected";
   const isBuyer = Boolean(order && wallet?.chainPubkey === order.buyerPubkey);
@@ -150,6 +150,12 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
       let currentProofs = [...proofs];
       for (const leg of order.legs) {
         if (currentProofs.some((proof) => proof.role === leg.role)) continue;
+        const fresh = await apiFetch<{ order: OrderPublic }>(`/api/orders/${orderId}`);
+        setOrder(fresh.order);
+        if (fresh.order.status === "completed") return;
+        if (fresh.order.status !== "awaiting_payment") {
+          throw new Error("This checkout is no longer awaiting payment, so no further transfers were sent.");
+        }
         setStatusNote(`Sending ${legStatusLabel(leg).toLowerCase()} of ${formatUct(leg.amount)}…`);
         const result = await sendUctBase({
           recipient: leg.recipientAddress,
@@ -173,8 +179,8 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
     } catch (err) {
       setError(
         err instanceof Error
-          ? `${err.message} Any completed transfer has been saved. You can retry the remaining steps without paying twice.`
-          : "The payment could not be completed."
+          ? `${err.message} Any transfer that already completed has been saved; retry only the remaining steps and do not resend a completed transfer.`
+          : "The payment could not be completed. Check your wallet and retry; completed transfers are saved on this device."
       );
     } finally {
       setPaying(false);
@@ -188,6 +194,12 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
     setError("");
     try {
       await ensureAuth();
+      const fresh = await apiFetch<{ order: OrderPublic }>(`/api/orders/${orderId}`);
+      setOrder(fresh.order);
+      if (fresh.order.status === "completed") return;
+      if (fresh.order.status !== "awaiting_payment") {
+        throw new Error("This checkout closed before confirmation could be recorded. Your submitted transfers are saved for reference.");
+      }
       const message = buildOrderSettlementMessage({
         orderId: order.id,
         nftId: order.nftId,

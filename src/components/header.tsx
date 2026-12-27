@@ -9,6 +9,7 @@ import {
   Check,
   Copy,
   Droplets,
+  Heart,
   KeyRound,
   LayoutDashboard,
   LockKeyhole,
@@ -187,7 +188,7 @@ export function Header() {
       <header className="glass sticky top-0 z-40 border-b border-border/60">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex items-center gap-8">
-            <Link href="/" className="shrink-0 rounded-lg focus-visible:outline-none" aria-label="Frani Mint home">
+            <Link href="/" className="shrink-0 rounded-lg" aria-label="Frani Mint home">
               <Wordmark />
             </Link>
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -309,7 +310,9 @@ export function Header() {
                       <span className="font-mono text-[10px] text-muted-foreground">
                         {wallet?.balance?.status === "ok"
                           ? `${formatUctNumber(wallet.balance.confirmed, 3)} UCT`
-                          : "Syncing balance"}
+                          : wallet?.balance
+                            ? "Balance unavailable"
+                            : "Syncing balance"}
                       </span>
                     </span>
                   </button>
@@ -373,6 +376,11 @@ export function Header() {
                       </Link>
                     </DropdownMenuItem>
                   ) : null}
+                  <DropdownMenuItem asChild className="cursor-pointer gap-2 rounded-xl">
+                    <Link href="/watchlist">
+                      <Heart className="h-3.5 w-3.5" /> Saved works
+                    </Link>
+                  </DropdownMenuItem>
 
                   <DropdownMenuItem
                     onSelect={() => void handleRefresh()}
@@ -393,12 +401,14 @@ export function Header() {
                   {wallet?.kind === "local" ? (
                     <>
                       <DropdownMenuSeparator className="my-1.5" />
-                      <DropdownMenuItem
-                        onSelect={() => setRevealOpen(true)}
-                        className="cursor-pointer gap-2 rounded-xl"
-                      >
-                        <KeyRound className="h-3.5 w-3.5" /> Reveal recovery phrase
-                      </DropdownMenuItem>
+                      {wallet?.backupConfirmed ? (
+                        <DropdownMenuItem
+                          onSelect={() => setRevealOpen(true)}
+                          className="cursor-pointer gap-2 rounded-xl"
+                        >
+                          <KeyRound className="h-3.5 w-3.5" /> Reveal recovery phrase
+                        </DropdownMenuItem>
+                      ) : null}
                       <DropdownMenuItem
                         onSelect={() => void handleLock()}
                         className="cursor-pointer gap-2 rounded-xl"

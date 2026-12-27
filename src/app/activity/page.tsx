@@ -65,8 +65,9 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="eyebrow mb-4">Activity</p>
-          <h1 className="display text-[2.7rem] leading-[1.02] text-foreground sm:text-[3.8rem]">
-            The market, as it happens.
+          <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
+            Follow the market as every mint,
+            <br className="hidden sm:block" /> bid, and sale happens.
           </h1>
           <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Every mint, listing, bid, offer, auction result, and settled sale is written to the registry with its actor
@@ -118,7 +119,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
           ) : (
             <div className="surface p-5 sm:p-7">
               <ActivityFeed items={activity.items} />
-              <Pagination total={activity.total} limit={PAGE_SIZE} offset={offset} buildHref={buildHref} />
+              <Pagination total={activity.total} limit={PAGE_SIZE} offset={offset} buildHref={buildHref} itemLabel="records" />
             </div>
           )}
         </div>

@@ -202,6 +202,20 @@ export async function createListingFromDraft(
   if (str(nftRow, "owner_pubkey") !== account.chainPubkey) {
     throw forbidden("You no longer own this work.");
   }
+  const existingListing = await dbOne<Row>(
+    `SELECT id FROM fm_listings WHERE nft_id = ? AND status IN ('active', 'pending_payment')`,
+    [str(draft, "nft_id")]
+  );
+  if (existingListing) {
+    throw conflict("This work already has an active listing or checkout.", "LISTING_EXISTS");
+  }
+  const existingOrder = await dbOne<Row>(
+    `SELECT id FROM fm_orders WHERE nft_id = ? AND status = 'awaiting_payment'`,
+    [str(draft, "nft_id")]
+  );
+  if (existingOrder) {
+    throw conflict("A checkout is already in progress for this work.", "ORDER_IN_PROGRESS");
+  }
   const payload = jsonOr<{
     price: string;
     reservePrice: string | null;
@@ -225,23 +239,7 @@ export async function createListingFromDraft(
   const nftName = str(nft, "name");
   const price = payload.price;
 
-  const act = activityStatement({
-    type: "list",
-    actorPubkey: account.chainPubkey,
-    actorAddress: account.directAddress,
-    actorHandle: account.handle,
-    nftId: str(draft, "nft_id"),
-    collectionId: str(nft, "collection_id"),
-    listingId: id,
-    price,
-    title: saleType === "auction" ? `Opened auction for ${nftName}` : `Listed ${nftName}`,
-    detail:
-      saleType === "auction"
-        ? `${account.displayName} opened an auction for ${nftName} with a starting bid of ${price} UCT.`
-        : `${account.displayName} listed ${nftName} for ${price} UCT.`,
-    meta: { saleType, expiresAt },
-  });
-
+  const nftId = str(draft, "nft_id");
   const statements: InStatement[] = [
     {
       sql: `INSERT INTO fm_listings
@@ -249,10 +247,12 @@ export async function createListingFromDraft(
          min_increment, status, listed_at, expires_at, ended_at, buyer_pubkey, buyer_address, sold_at,
          sold_price, highest_bid_id, highest_bid_price, highest_bidder_pubkey, bid_count, reserve_met,
          royalty_bps, listing_signature, listing_manifest_json, order_id, source, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, ?, ?, ?, NULL, 'listing', ?, ?)`,
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, ?, ?, ?, NULL, 'listing', ?, ?
+        WHERE NOT EXISTS (SELECT 1 FROM fm_orders WHERE nft_id = ? AND status = 'awaiting_payment')
+          AND NOT EXISTS (SELECT 1 FROM fm_listings WHERE nft_id = ? AND status IN ('active', 'pending_payment'))`,
       args: [
         id,
-        str(draft, "nft_id"),
+        nftId,
         account.chainPubkey,
         account.directAddress,
         saleType,
@@ -267,22 +267,50 @@ export async function createListingFromDraft(
         str(draft, "manifest_json"),
         now,
         now,
+        nftId,
+        nftId,
       ],
     },
-    { sql: act.sql, args: act.args },
     {
-      sql: `UPDATE fm_listing_drafts SET consumed_at = ?, result_json = ? WHERE id = ? AND consumed_at IS NULL`,
+      sql: `UPDATE fm_listing_drafts SET consumed_at = ?, result_json = ?
+            WHERE id = ? AND consumed_at IS NULL AND EXISTS (SELECT 1 FROM fm_listings WHERE id = ?)`,
       args: [
         now,
-        JSON.stringify({ listingId: id, nftId: str(draft, "nft_id") }),
+        JSON.stringify({ listingId: id, nftId }),
         draftId,
+        id,
       ],
     },
   ];
 
   try {
-    await dbBatch(statements);
+    const results = await dbBatch(statements);
+    if (!results[0] || results[0].rowsAffected !== 1) {
+      const openOrder = await dbOne<Row>(
+        `SELECT id FROM fm_orders WHERE nft_id = ? AND status = 'awaiting_payment'`,
+        [nftId]
+      );
+      if (openOrder) throw conflict("A checkout is already in progress for this work.", "ORDER_IN_PROGRESS");
+      throw conflict("This work already has an active listing or checkout.", "LISTING_EXISTS");
+    }
+    await logActivity({
+      type: "list",
+      actorPubkey: account.chainPubkey,
+      actorAddress: account.directAddress,
+      actorHandle: account.handle,
+      nftId,
+      collectionId: str(nft, "collection_id"),
+      listingId: id,
+      price,
+      title: saleType === "auction" ? `Opened auction for ${nftName}` : `Listed ${nftName}`,
+      detail:
+        saleType === "auction"
+          ? `${account.displayName} opened an auction for ${nftName} with a starting bid of ${price} UCT.`
+          : `${account.displayName} listed ${nftName} for ${price} UCT.`,
+      meta: { saleType, expiresAt },
+    });
   } catch (error) {
+    if (error && typeof error === "object" && "status" in error) throw error;
     const refreshed = await dbOne<Row>(`SELECT consumed_at, result_json FROM fm_listing_drafts WHERE id = ?`, [draftId]);
     if (refreshed && str(refreshed, "consumed_at")) {
       const stored = jsonOr<{ listingId?: string; nftId?: string }>(refreshed.result_json, {});
@@ -323,7 +351,7 @@ function listingPublicFromRow(row: Row, card?: NftCardData): ListingPublic {
     sellerVerified: card?.ownerVerified,
     saleType,
     price,
-    reservePrice: optStr(row, "reserve_price"),
+    hasReserve: Boolean(optStr(row, "reserve_price")),
     buyoutPrice: optStr(row, "buyout_price"),
     minIncrement: optStr(row, "min_increment"),
     minNextBid:
@@ -358,7 +386,12 @@ export async function getListingPublic(listingId: string, viewerPubkey?: string 
   if (!row) return null;
   const card = (await fetchCardsByIds([str(row, "nft_id")], viewerPubkey, true))[0];
   if (!card) return null;
-  return { listing: listingPublicFromRow(row, card), nft: card };
+  const listing = listingPublicFromRow(row, card);
+  if (listing.orderId) {
+    const order = await dbOne<Row>(`SELECT price FROM fm_orders WHERE id = ?`, [listing.orderId]);
+    listing.orderPrice = order ? optStr(order, "price") : null;
+  }
+  return { listing, nft: card };
 }
 
 export async function listBidsForListing(listingId: string): Promise<BidPublic[]> {
@@ -391,10 +424,13 @@ export async function cancelListing(listingId: string, account: PublicAccount): 
     throw conflict("Only an active listing can be cancelled.", "LISTING_NOT_ACTIVE");
   }
   const now = nowIso();
-  await dbRun(
+  const cancelled = await dbRun(
     `UPDATE fm_listings SET status = 'cancelled', ended_at = ?, updated_at = ? WHERE id = ? AND status = 'active'`,
     [now, now, listingId]
   );
+  if (cancelled.rowsAffected !== 1) {
+    throw conflict("This listing is no longer active. Refresh to see its current state.", "LISTING_NOT_ACTIVE");
+  }
   const nft = await getNftRow(str(row, "nft_id"));
   await logActivity({
     type: "cancel",
@@ -529,14 +565,56 @@ export async function placeBid(input: {
 
   let nextExpiresAt = expiresAt;
   const endMs = new Date(expiresAt).getTime();
-  if (endMs - Date.now() < AUCTION_EXTENSION_WINDOW_MS) {
-    nextExpiresAt = new Date(Date.now() + AUCTION_EXTENSION_MS).toISOString();
+  if (endMs - Date.now() <= AUCTION_EXTENSION_WINDOW_MS) {
+    nextExpiresAt = new Date(endMs + AUCTION_EXTENSION_MS).toISOString();
   }
 
   const bidId = newId("bid", 10);
   const nft = await getNftRow(str(row, "nft_id"));
   if (!nft) throw notFound("That work");
-  const act = activityStatement({
+  const expectedHighestId = optStr(row, "highest_bid_id") ?? "";
+  const stateGuard = `id = ? AND status = 'active' AND expires_at > ? AND COALESCE(highest_bid_id, '') = ?`;
+  const guardArgs = [input.listingId, now, expectedHighestId];
+
+  // The bid row and listing update share a compare-and-swap guard. If another
+  // bid, cancellation, or settlement changed the auction after our read, both
+  // statements become no-ops and we ask the bidder to refresh.
+  const results = await dbBatch([
+    {
+      sql: `INSERT INTO fm_bids (id, listing_id, bidder_pubkey, bidder_address, amount, signature, created_at)
+            SELECT ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM fm_listings WHERE ${stateGuard})`,
+      args: [
+        bidId,
+        input.listingId,
+        bidder.chainPubkey,
+        bidder.directAddress,
+        input.amount,
+        input.signature,
+        now,
+        ...guardArgs,
+      ],
+    },
+    {
+      sql: `UPDATE fm_listings
+            SET highest_bid_id = ?, highest_bid_price = ?, highest_bidder_pubkey = ?,
+                bid_count = bid_count + 1, reserve_met = ?, expires_at = ?, updated_at = ?
+            WHERE ${stateGuard}`,
+      args: [
+        bidId,
+        input.amount,
+        bidder.chainPubkey,
+        reserveMet ? 1 : 0,
+        nextExpiresAt,
+        now,
+        ...guardArgs,
+      ],
+    },
+  ]);
+  if (!results[1] || results[1].rowsAffected !== 1) {
+    throw conflict("Another bid arrived first. Refresh the auction and place your bid against the current amount.", "BID_CONFLICT");
+  }
+
+  await logActivity({
     type: "bid",
     actorPubkey: bidder.chainPubkey,
     actorAddress: bidder.directAddress,
@@ -549,23 +627,6 @@ export async function placeBid(input: {
     detail: `${bidder.displayName} placed a bid of ${input.amount} UCT${reserveMet ? "" : " below the reserve"}.`,
     meta: { bidId, reserveMet, expiresAt: nextExpiresAt },
   });
-
-  const statements: InStatement[] = [
-    {
-      sql: `INSERT INTO fm_bids (id, listing_id, bidder_pubkey, bidder_address, amount, signature, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [bidId, input.listingId, bidder.chainPubkey, bidder.directAddress, input.amount, input.signature, now],
-    },
-    {
-      sql: `UPDATE fm_listings
-            SET highest_bid_id = ?, highest_bid_price = ?, highest_bidder_pubkey = ?,
-                bid_count = bid_count + 1, reserve_met = ?, expires_at = ?, updated_at = ?
-            WHERE id = ? AND status = 'active'`,
-      args: [bidId, input.amount, bidder.chainPubkey, reserveMet ? 1 : 0, nextExpiresAt, now, input.listingId],
-    },
-    { sql: act.sql, args: act.args },
-  ];
-  await dbBatch(statements);
 
   if (previousBidder && previousBidder !== bidder.chainPubkey) {
     const prevAccount = await getAccountByPubkey(previousBidder);
@@ -617,8 +678,16 @@ export async function settleDueAuctions(): Promise<number> {
     if (!highestBid || !highestBidder || !reserveMet) {
       const updated = await dbRun(
         `UPDATE fm_listings SET status = 'ended_unsold', ended_at = ?, updated_at = ?
-         WHERE id = ? AND status = 'active' AND expires_at <= ?`,
-        [now, now, listingId, now]
+         WHERE id = ? AND status = 'active' AND expires_at <= ?
+           AND COALESCE(highest_bid_id, '') = ? AND COALESCE(highest_bid_price, '') = ?`,
+        [
+          now,
+          now,
+          listingId,
+          now,
+          optStr(row, "highest_bid_id") ?? "",
+          highestBid ?? "",
+        ]
       );
       if (updated.rowsAffected === 0) continue;
       settled += 1;
@@ -652,6 +721,27 @@ export async function settleDueAuctions(): Promise<number> {
     if (!winner) continue;
     const winnerAddress = winner.directAddress || highestBidder;
 
+    // Claim the auction against the exact snapshot used for this decision. A bid
+    // or settlement that landed after the SELECT makes this a no-op; the next
+    // maintenance pass will resolve the newer state.
+    const claimed = await dbRun(
+      `UPDATE fm_listings
+       SET status = 'pending_payment', buyer_pubkey = ?, buyer_address = ?, ended_at = ?, updated_at = ?
+       WHERE id = ? AND status = 'active' AND expires_at <= ?
+         AND COALESCE(highest_bid_id, '') = ? AND COALESCE(highest_bid_price, '') = ?`,
+      [
+        highestBidder,
+        winnerAddress,
+        now,
+        now,
+        listingId,
+        now,
+        optStr(row, "highest_bid_id") ?? "",
+        highestBid,
+      ]
+    );
+    if (claimed.rowsAffected === 0) continue;
+
     let order: OrderPublic;
     try {
       order = await createOrder({
@@ -663,18 +753,27 @@ export async function settleDueAuctions(): Promise<number> {
         paymentWindowMs: AUCTION_PAYMENT_WINDOW_MS,
       });
     } catch (error) {
+      await dbRun(
+        `UPDATE fm_listings
+         SET status = 'active', buyer_pubkey = NULL, buyer_address = NULL, ended_at = NULL, updated_at = ?
+         WHERE id = ? AND status = 'pending_payment' AND order_id IS NULL`,
+        [nowIso(), listingId]
+      );
       if (error && typeof error === "object" && "status" in error) continue;
       throw error;
     }
-    const updated = await dbRun(
-      `UPDATE fm_listings
-       SET status = 'pending_payment', order_id = ?, buyer_pubkey = ?, buyer_address = ?,
-           ended_at = ?, updated_at = ?
-       WHERE id = ? AND status = 'active'`,
-      [order.id, highestBidder, winnerAddress, now, now, listingId]
+    const linked = await dbRun(
+      `UPDATE fm_listings SET order_id = ?, updated_at = ? WHERE id = ? AND status = 'pending_payment' AND order_id IS NULL`,
+      [order.id, nowIso(), listingId]
     );
-    if (updated.rowsAffected === 0) {
-      await dbRun(`UPDATE fm_orders SET status = 'cancelled', updated_at = ? WHERE id = ?`, [now, order.id]);
+    if (linked.rowsAffected === 0) {
+      await dbRun(`UPDATE fm_orders SET status = 'cancelled', updated_at = ? WHERE id = ?`, [nowIso(), order.id]);
+      await dbRun(
+        `UPDATE fm_listings
+         SET status = 'active', buyer_pubkey = NULL, buyer_address = NULL, ended_at = NULL, updated_at = ?
+         WHERE id = ? AND status = 'pending_payment' AND order_id IS NULL`,
+        [nowIso(), listingId]
+      );
       continue;
     }
     settled += 1;

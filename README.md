@@ -22,7 +22,7 @@ The product is built for people who care about the object and the story around i
 
 ### Discovery
 
-The marketplace is organized around works rather than noise. The home page opens with a featured work, live auctions, curated collections, selected pieces, and the latest registry activity. Explore adds full-text search, collection and medium filters, price bounds, and sorting by recency, price, or closing time. Collection pages expose trait filters, floor, volume, owners, royalty terms, and a complete activity history. Creator pages gather a studio's biography, collections, works, and transfers into one public profile.
+The marketplace is organized around works rather than noise. The home page opens with a featured work, live auctions, curated collections, selected pieces, and the latest registry activity. Explore adds full-text search, collection and medium filters, price bounds, and sorting by recency, price, or closing time. Collection pages expose trait filters, floor, volume, owners, royalty terms, and recent activity. Creator pages gather a studio's biography, collections, works, and recent activity into one public profile.
 
 ### Creation
 
@@ -39,7 +39,7 @@ Numbered editions receive an edition trait. Generative editions derive an indepe
 
 Creator and owner identity is always a Unicity chain public key. The visible DIRECT address is the wallet's payout address. Signing in is a single-use, expiring challenge; the server recovers the signer's public key from the signature and issues an HTTP-only session. Mutating requests additionally require a matching CSRF token and a same-origin check.
 
-Every mint and transfer is recorded in an append-only provenance ledger. A downloadable JSON certificate combines the work metadata, creator manifest, transfer chain, current ownership, and a registry countersignature. A public verifier and a standalone command-line script check every signature and digest.
+Every mint and transfer is recorded in an append-only provenance ledger. A downloadable JSON certificate combines the work metadata, creator manifest, transfer chain, current ownership, and a registry countersignature. A public verifier and a standalone command-line script check the registry signature, creator manifest, metadata and media digests, transfer countersignatures, owner continuity, and live registry match.
 
 ### Trading
 
@@ -51,7 +51,7 @@ Every mint and transfer is recorded in an append-only provenance ledger. A downl
 
 ### Studio
 
-The studio dashboard aggregates portfolio floor, settled sales, royalties earned, active listings, live auctions, offers received, and pending payments. It manages owned works, listings, incoming and outgoing offers, orders, collections, saved works, notifications, and personal activity in one place.
+The studio dashboard aggregates portfolio floor, settled sales, royalties earned, active listings, live auctions, offers received, and pending payments. It manages owned works, listings, incoming and outgoing offers, orders, collections, and personal activity in one place; saved works live at `/watchlist`, and notifications are available from the header on every page.
 
 ### Wallet
 
@@ -80,7 +80,7 @@ Screenshots of the launched marketplace live in [`docs/screenshots`](docs/screen
 
 ![Creator studio](docs/screenshots/studio.png)
 
-*Screenshots captured from the deployed marketplace on Unicity testnet2 after the first settled sale.*
+*Screenshots captured from the deployed marketplace on Unicity testnet2.*
 
 ---
 

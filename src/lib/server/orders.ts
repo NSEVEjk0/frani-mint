@@ -36,15 +36,9 @@ import {
 
 type Row = Record<string, unknown>;
 
-const ALLOWED_PROOF_STATUSES = new Set([
-  "completed",
-  "delivered",
-  "confirmed",
-  "confirmed_pending",
-  "pending_confirmation",
-  "pending",
-  "submitted",
-]);
+// Final outcomes plus the SDK's indeterminate confirmation state, which is
+// recorded without retrying the transfer to avoid double payment.
+const ALLOWED_PROOF_STATUSES = new Set(["completed", "delivered", "confirmed", "pending_confirmation"]);
 
 function platformFeeConfig(): { bps: number; address: string | null } {
   const rawBps = Number(process.env.PLATFORM_FEE_BPS ?? "0");
@@ -98,10 +92,10 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderPublic>
   try {
     await dbRun(
       `INSERT INTO fm_orders
-       (id, nft_id, collection_id, seller_pubkey, seller_address, buyer_pubkey, buyer_address, source, source_id,
+       (id, nft_id, collection_id, seller_pubkey, seller_address, buyer_pubkey, buyer_address, source, source_id, listing_id,
         price, price_base, royalty_bps, creator_pubkey, creator_address, legs_json, status, payment_deadline,
         payment_proof_json, buyer_signature, transaction_ref, paid_at, completed_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'awaiting_payment', ?, NULL, NULL, NULL, NULL, NULL, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'awaiting_payment', ?, NULL, NULL, NULL, NULL, NULL, ?, ?)`,
       [
         id,
         input.nftId,
@@ -112,6 +106,7 @@ export async function createOrder(input: CreateOrderInput): Promise<OrderPublic>
         buyer.directAddress,
         input.source,
         input.sourceId ?? input.listingId ?? null,
+        input.listingId ?? (input.source !== "offer" ? input.sourceId ?? null : null),
         input.price,
         split.priceBase.toString(),
         nft.royaltyBps,
@@ -243,7 +238,17 @@ export async function confirmOrder(input: {
   if (str(order, "buyer_pubkey") !== input.buyerPubkey.toLowerCase()) {
     throw forbidden("Only the buyer can confirm this payment.");
   }
-  if (str(order, "status") !== "awaiting_payment") {
+  const currentStatus = str(order, "status");
+  if (currentStatus === "expired") {
+    throw conflict("The payment window for this checkout has closed. Start a new purchase.", "ORDER_EXPIRED");
+  }
+  if (currentStatus === "cancelled") {
+    throw conflict("This checkout was cancelled.", "ORDER_CANCELLED");
+  }
+  if (currentStatus === "completed") {
+    throw conflict("This checkout has already been completed.", "ORDER_COMPLETED");
+  }
+  if (currentStatus !== "awaiting_payment") {
     throw conflict("This checkout is no longer awaiting payment.", "ORDER_NOT_OPEN");
   }
   if (str(order, "payment_deadline") < nowIso()) {
@@ -275,6 +280,9 @@ export async function confirmOrder(input: {
     }
     if (!ALLOWED_PROOF_STATUSES.has(proof.status.toLowerCase())) {
       throw badRequest("One of the UCT transfers did not complete. Check your wallet and try again.", "PROOF_STATUS");
+    }
+    if (normalizedProofs.some((existing) => existing.transferId === proof.transferId)) {
+      throw badRequest("The same transfer reference cannot be used for two payment legs.", "PROOF_DUPLICATE");
     }
     normalizedProofs.push({
       role: proof.role,
@@ -370,26 +378,13 @@ export async function confirmOrder(input: {
     meta: { source: str(order, "source"), buyer: buyer.chainPubkey },
   });
 
+  const guard = `EXISTS (SELECT 1 FROM fm_orders WHERE id = ? AND status = 'awaiting_payment' AND payment_deadline >= ?)`;
+  const guardArgs = [input.orderId, now];
   const statements: InStatement[] = [
-    {
-      sql: `UPDATE fm_orders
-            SET status = 'completed', payment_proof_json = ?, buyer_signature = ?, transaction_ref = ?,
-                paid_at = ?, completed_at = ?, updated_at = ?
-            WHERE id = ? AND status = 'awaiting_payment'`,
-      args: [
-        JSON.stringify(normalizedProofs),
-        input.signature,
-        txRef,
-        now,
-        now,
-        now,
-        input.orderId,
-      ],
-    },
     {
       sql: `UPDATE fm_nfts
             SET owner_pubkey = ?, owner_address = ?, last_sale_price = ?, last_sale_at = ?, updated_at = ?
-            WHERE id = ? AND owner_pubkey = ?`,
+            WHERE id = ? AND owner_pubkey = ? AND ${guard}`,
       args: [
         buyer.chainPubkey,
         buyer.directAddress,
@@ -398,13 +393,14 @@ export async function confirmOrder(input: {
         now,
         str(order, "nft_id"),
         str(order, "seller_pubkey"),
+        ...guardArgs,
       ],
     },
     {
       sql: `UPDATE fm_listings
             SET status = 'sold', sold_price = ?, sold_at = ?, buyer_pubkey = ?, buyer_address = ?,
                 ended_at = COALESCE(ended_at, ?), updated_at = ?
-            WHERE nft_id = ? AND status IN ('pending_payment', 'active')`,
+            WHERE nft_id = ? AND status IN ('pending_payment', 'active') AND ${guard}`,
       args: [
         price,
         now,
@@ -413,19 +409,28 @@ export async function confirmOrder(input: {
         now,
         now,
         str(order, "nft_id"),
+        ...guardArgs,
       ],
     },
     {
       sql: `UPDATE fm_offers
             SET status = 'rejected', updated_at = ?
-            WHERE nft_id = ? AND status = 'pending'`,
-      args: [now, str(order, "nft_id")],
+            WHERE nft_id = ? AND status = 'pending' AND ${guard}`,
+      args: [now, str(order, "nft_id"), ...guardArgs],
     },
+  ];
+  if (str(order, "source") === "offer" && optStr(order, "source_id")) {
+    statements.push({
+      sql: `UPDATE fm_offers SET status = 'completed', updated_at = ? WHERE id = ? AND ${guard}`,
+      args: [now, optStr(order, "source_id"), ...guardArgs],
+    });
+  }
+  statements.push(
     {
       sql: `INSERT INTO fm_transfers
             (id, nft_id, from_pubkey, from_address, to_pubkey, to_address, price, order_id,
              authorization_signature, payment_signature, registry_signature, tx_ref, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}`,
       args: [
         transferId,
         str(order, "nft_id"),
@@ -440,19 +445,68 @@ export async function confirmOrder(input: {
         registrySignature,
         txRef,
         now,
+        ...guardArgs,
       ],
     },
-    { sql: act.sql, args: act.args },
-  ];
-  if (str(order, "source") === "offer" && optStr(order, "source_id")) {
-    statements.splice(4, 0, {
-      sql: `UPDATE fm_offers SET status = 'completed', updated_at = ? WHERE id = ?`,
-      args: [now, optStr(order, "source_id")],
+    {
+      sql: `INSERT INTO fm_activity
+            (id, type, at, actor_pubkey, actor_address, actor_handle, nft_id, collection_id, listing_id,
+             offer_id, order_id, price, title, detail, meta_json)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${guard}`,
+      args: [...act.args, ...guardArgs],
+    }
+  );
+  for (const proof of normalizedProofs) {
+    statements.push({
+      sql: `INSERT INTO fm_payment_proofs (transfer_id, order_id, role, created_at)
+            SELECT ?, ?, ?, ? WHERE ${guard}`,
+      args: [proof.transferId, input.orderId, proof.role, now, ...guardArgs],
     });
   }
+  statements.push({
+    sql: `UPDATE fm_orders
+          SET status = 'completed', payment_proof_json = ?, buyer_signature = ?, transaction_ref = ?,
+              paid_at = ?, completed_at = ?, updated_at = ?
+          WHERE id = ? AND status = 'awaiting_payment' AND payment_deadline >= ?`,
+    args: [
+      JSON.stringify(normalizedProofs),
+      input.signature,
+      txRef,
+      now,
+      now,
+      now,
+      input.orderId,
+      now,
+    ],
+  });
 
-  await dbBatch(statements);
+  try {
+    await dbBatch(statements);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/UNIQUE|constraint/i.test(message)) {
+      throw conflict(
+        "One of these payment references has already been used to settle another checkout.",
+        "PROOF_REUSED"
+      );
+    }
+    throw error;
+  }
 
+  const settledRow = await dbOne<Row>(`SELECT * FROM fm_orders WHERE id = ?`, [input.orderId]);
+  if (!settledRow || str(settledRow, "status") !== "completed") {
+    const state = settledRow ? str(settledRow, "status") : "missing";
+    if (state === "expired") {
+      throw conflict("The payment window closed before the settlement could be recorded. No ownership change was made.", "ORDER_EXPIRED");
+    }
+    if (state === "completed") {
+      throw conflict("This checkout has already been completed.", "ORDER_COMPLETED");
+    }
+    if (state === "cancelled") {
+      throw conflict("This checkout was cancelled before settlement could be recorded.", "ORDER_CANCELLED");
+    }
+    throw conflict("The checkout changed state while payment was being confirmed. Reload it and check its status.", "ORDER_CONFLICT");
+  }
   await createNotification({
     accountPubkey: seller.chainPubkey,
     type: "sale",
@@ -491,46 +545,86 @@ async function releaseOrder(order: Row, nextStatus: "cancelled" | "expired"): Pr
   const source = str(order, "source");
   const sourceId = optStr(order, "source_id");
 
-  await dbRun(`UPDATE fm_orders SET status = ?, updated_at = ? WHERE id = ? AND status = 'awaiting_payment'`, [
-    nextStatus,
-    now,
-    orderId,
-  ]);
+  // Atomically claim the transition. A concurrent confirmation, cancellation,
+  // or expiry run that loses this guard must not touch listings or offers.
+  const claimed = await dbRun(
+    `UPDATE fm_orders SET status = ?, updated_at = ? WHERE id = ? AND status = 'awaiting_payment'`,
+    [nextStatus, now, orderId]
+  );
+  if (claimed.rowsAffected === 0) return;
 
-  let listingId: string | null = null;
+  let listingId: string | null = optStr(order, "listing_id");
   if (source === "offer" && sourceId) {
     const offer = await dbOne<Row>(`SELECT * FROM fm_offers WHERE id = ?`, [sourceId]);
     if (offer) {
-      listingId = optStr(offer, "listing_id");
+      listingId = listingId ?? optStr(offer, "listing_id");
       await dbRun(
         `UPDATE fm_offers SET status = ?, updated_at = ? WHERE id = ? AND status = 'accepted'`,
         [nextStatus === "cancelled" ? "cancelled" : "expired", now, sourceId]
       );
     }
-  } else if (sourceId) {
+  } else if (!listingId && sourceId) {
     listingId = sourceId;
+  }
+
+  if (!listingId) {
+    const reserved = await dbOne<Row>(
+      `SELECT id FROM fm_listings WHERE order_id = ? AND status = 'pending_payment' LIMIT 1`,
+      [orderId]
+    );
+    listingId = reserved ? str(reserved, "id") : null;
   }
 
   if (listingId) {
     const listing = await dbOne<Row>(`SELECT * FROM fm_listings WHERE id = ?`, [listingId]);
-    if (listing && str(listing, "status") === "pending_payment") {
+    if (listing && str(listing, "status") === "pending_payment" && optStr(listing, "order_id") === orderId) {
+      const saleType = str(listing, "sale_type");
       const expiresAt = optStr(listing, "expires_at");
-      const stillLive = !expiresAt || expiresAt > now;
-      let nextListingStatus = "active";
-      if (source === "auction") {
-        nextListingStatus = "ended_unsold";
-      } else if (!stillLive) {
+      let nextListingStatus: string;
+      let endedAt: string | null = null;
+      if (saleType === "auction") {
+        if (source === "auction") {
+          nextListingStatus = "ended_unsold";
+          endedAt = now;
+        } else {
+          // A buyout or accepted offer reserved an auction that is still live or
+          // just elapsed. Restore it so maintenance can settle the highest bid.
+          nextListingStatus = "active";
+          endedAt = null;
+        }
+      } else if (expiresAt && expiresAt <= now) {
         nextListingStatus = "expired";
+        endedAt = now;
+      } else {
+        nextListingStatus = "active";
       }
       await dbRun(
         `UPDATE fm_listings
          SET status = ?, order_id = NULL, buyer_pubkey = NULL, buyer_address = NULL,
-             ended_at = CASE WHEN ? = 'ended_unsold' THEN COALESCE(ended_at, ?) ELSE ended_at END,
-             updated_at = ?
-         WHERE id = ? AND status = 'pending_payment'`,
-        [nextListingStatus, nextListingStatus, now, now, listingId]
+             ended_at = ?, updated_at = ?
+         WHERE id = ? AND status = 'pending_payment' AND order_id = ?`,
+        [nextListingStatus, endedAt, now, listingId, orderId]
       );
+    } else if (listing && str(listing, "status") === "pending_payment" && optStr(listing, "order_id") === null) {
+      // Legacy orders created before listing_id was stored.
+      const enabled = await dbRun(
+        `UPDATE fm_listings
+         SET status = 'active', order_id = NULL, buyer_pubkey = NULL, buyer_address = NULL, ended_at = NULL, updated_at = ?
+         WHERE id = ? AND status = 'pending_payment' AND order_id IS NULL`,
+        [now, listingId]
+      );
+      void enabled;
     }
+  } else {
+    await dbRun(
+      `UPDATE fm_listings
+       SET status = CASE WHEN sale_type = 'auction' AND ? = 'auction' THEN 'ended_unsold' ELSE 'active' END,
+           order_id = NULL, buyer_pubkey = NULL, buyer_address = NULL,
+           ended_at = CASE WHEN sale_type = 'auction' AND ? = 'auction' THEN COALESCE(ended_at, ?) ELSE NULL END,
+           updated_at = ?
+       WHERE order_id = ? AND status = 'pending_payment'`,
+      [source, source, now, now, orderId]
+    );
   }
 
   if (nextStatus === "expired") {

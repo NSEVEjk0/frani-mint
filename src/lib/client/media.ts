@@ -84,8 +84,8 @@ export async function processImage(
 
   const comma = dataUrl.indexOf(",");
   const bytes = Math.ceil(((dataUrl.length - comma - 1) * 3) / 4);
-  if (bytes > 4 * 1024 * 1024) {
-    throw new Error("The compressed image is still larger than 4 MB. Choose a smaller or simpler image.");
+  if (bytes > 3 * 1024 * 1024) {
+    throw new Error("The compressed image is still larger than 3 MB. Choose a smaller or simpler image.");
   }
   return { dataUrl, width, height, blurDataUrl, mime, bytes };
 }

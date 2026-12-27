@@ -1,6 +1,6 @@
 # API reference
 
-The Frani Mint API is a set of JSON route handlers under `/api`. Public reads require no credentials. Mutations require a valid session cookie and a matching `x-fm-csrf` header. All responses include `Cache-Control: no-store` unless noted.
+The Frani Mint API is a set of JSON route handlers under `/api`. Public reads require no credentials. Authenticated mutations require a valid session cookie and a matching `x-fm-csrf` header; public exceptions are listed below. All responses include `Cache-Control: no-store` unless noted.
 
 ## Authentication and conventions
 
@@ -11,7 +11,7 @@ The Frani Mint API is a set of JSON route handlers under `/api`. Public reads re
 | `fm_session` | `HttpOnly`, `SameSite=Lax`, `Secure` in production, 30 days | Signed session token containing the account chain public key. |
 | `fm_csrf` | readable by JavaScript, `SameSite=Lax`, 30 days | Double-submit CSRF token. |
 
-Every mutating request must send `x-fm-csrf` with the value of `fm_csrf`. Browser requests additionally send an `Origin` header that must match the configured app origin or request host.
+Every authenticated mutating request must send `x-fm-csrf` with the value of `fm_csrf`; `/api/auth/challenge`, `/api/auth/verify`, `/api/auth/logout`, `/api/verify`, and `/api/horde` are public or pre-session endpoints and do not require the token. Browser requests additionally send an `Origin` header that must match the configured app origin or request host.
 
 ### Error format
 
@@ -26,11 +26,11 @@ Common status codes and codes:
 
 | Status | Code | Meaning |
 | --- | --- | --- |
-| 400 | `VALIDATION_ERROR`, `BAD_REQUEST`, `INVALID_SIGNATURE`, `MISSING_AUTHORIZATION` (409 variant) | Invalid input or malformed signed payload. |
+| 400 | `VALIDATION_ERROR`, `BAD_REQUEST`, `INVALID_SIGNATURE`, `PROOF_MISMATCH`, `PROOF_AMOUNT`, `PROOF_RECIPIENT`, `PROOF_REFERENCE`, `PROOF_STATUS`, `PROOF_DUPLICATE`, `BID_TOO_LOW`, `BID_MEETS_BUYOUT` | Invalid input or malformed signed payload. |
 | 401 | `UNAUTHENTICATED`, `SESSION_EXPIRED`, `INVALID_SIGNATURE`, `CHALLENGE_*` | Missing or invalid session, or failed challenge verification. |
 | 403 | `FORBIDDEN`, `CSRF_FAILED`, `ORIGIN_MISMATCH` | Authenticated but not allowed, or security token mismatch. |
 | 404 | `NOT_FOUND` | Resource does not exist. |
-| 409 | `CONFLICT`, `LISTING_EXISTS`, `ORDER_IN_PROGRESS`, `OFFER_EXISTS`, `AUCTION_CLAIMED`, `OWNER_CHANGED` | State conflict or concurrent claim. |
+| 409 | `CONFLICT`, `LISTING_EXISTS`, `ORDER_IN_PROGRESS`, `OFFER_EXISTS`, `AUCTION_CLAIMED`, `OWNER_CHANGED`, `MISSING_AUTHORIZATION`, `PROOF_REUSED`, `BID_CONFLICT`, `ORDER_EXPIRED`, `ORDER_CANCELLED`, `ORDER_COMPLETED`, `ORDER_CONFLICT`, `LISTING_NOT_ACTIVE` | State conflict or concurrent claim. |
 | 500 | `INTERNAL_ERROR` | Unexpected server failure. Logged server-side. |
 
 ### Monetary values
@@ -39,7 +39,7 @@ All whole-UCT fields accept decimal strings up to six decimal places (`"25"`, `"
 
 ### Pagination
 
-List routes accept `limit` (typically 1–60, capped) and `offset`. Responses return `{ items, total, limit, offset, hasMore }` where applicable.
+List routes accept `limit` and `offset`; each endpoint clamps `limit` to an explicit maximum (60 for activity/listings, 100 for works and collections). Responses return `{ items, total, limit, offset, hasMore }` where applicable.
 
 ---
 
@@ -191,7 +191,7 @@ Request:
 }
 ```
 
-Allowed MIME types: `image/jpeg`, `image/png`, `image/webp`; bytes must match the declared type. Max decoded size 4 MB. Deduplicated by SHA-256.
+Allowed MIME types: `image/jpeg`, `image/png`, `image/webp`; bytes must match the declared type. Max decoded size 3 MB. Deduplicated by SHA-256.
 
 Response `201`:
 
@@ -269,9 +269,9 @@ Query parameters:
 | `min` / `max` | Price bounds in whole UCT. |
 | `featured=1` | Only featured works. |
 | `trait` (repeatable) | `TraitType:Value`. Multiple values for the same type are OR; different types are AND. |
-| `id` (repeatable or comma-separated) | Restrict to IDs (used by saved works). |
+| `id` / `ids` (repeatable or comma-separated) | Restrict to IDs (used by saved works). |
 | `sort` | `newest`, `oldest`, `price_asc`, `price_desc`, `ending_soon`, `recently_sold`, `featured`. |
-| `limit`, `offset` | Pagination (max 60). |
+| `limit`, `offset` | Pagination (max 100). |
 | `includeReserved=1` | Include `pending_payment` listings (used by studio views). |
 
 Response: `{ items: NftCardData[], total, limit, offset, hasMore }`.
@@ -405,7 +405,7 @@ Requires session + CSRF. Publishes a signed draft.
 { "draftId": "lsd_…", "signature": "<130-char hex>" }
 ```
 
-Response `201`: `{ "listing": ListingPublic, "nft": NftCardData }`. Errors: `409 LISTING_EXISTS`, `ORDER_IN_PROGRESS`, `400 INVALID_SIGNATURE`, `LISTING_DRAFT_EXPIRED`.
+Response `201`: `{ "listing": ListingPublic, "nft": NftCardData }`. Public listing projections expose `hasReserve` rather than the reserve amount; the signed draft returned by prepare is visible only to the seller. Errors: `409 LISTING_EXISTS`, `ORDER_IN_PROGRESS`, `400 INVALID_SIGNATURE`, `LISTING_DRAFT_EXPIRED`.
 
 ### `GET /api/listings`
 
@@ -413,7 +413,7 @@ Public. Lists active listing cards with pagination. Query: `sale=fixed|auction`,
 
 ### `GET /api/listings/[id]`
 
-Public. Returns `{ listing, nft, bids }` and runs time-based maintenance first.
+Public. Returns `{ listing, nft, bids }` and runs time-based maintenance first. Auction listings expose `hasReserve` and `reserveMet`, never the private reserve amount itself.
 
 ### `PATCH /api/listings/[id]`
 
@@ -431,7 +431,7 @@ Response `201`: `{ "order": OrderPublic }`. Errors: `409 LISTING_NOT_ACTIVE`, `L
 
 ### `POST /api/listings/[id]/buyout`
 
-Requires session + CSRF. Starts a twenty-minute checkout at an auction's buyout price and ends the auction. Response `201`: `{ "order": OrderPublic }`. Errors: `400 NO_BUYOUT`, `409 AUCTION_NOT_ACTIVE`, `AUCTION_ENDED`, `AUCTION_CLAIMED`.
+Requires session + CSRF. Starts a twenty-minute checkout at an auction's buyout price and ends the auction. Response `201`: `{ "order": OrderPublic }`. Errors: `400 NO_BUYOUT`, `400 OWN_ITEM`, `409 AUCTION_NOT_ACTIVE`, `AUCTION_ENDED`, `AUCTION_CLAIMED`.
 
 ### `GET /api/listings/[id]/bids`
 
@@ -460,7 +460,7 @@ A winning bid authorizes the settlement of this auction at or above the reserve 
 
 Response `201`: `{ "listing": ListingPublic, "nft": NftCardData }`.
 
-Errors: `409 AUCTION_NOT_ACTIVE`, `AUCTION_ENDED`; `400 OWN_ITEM`, `INVALID_SIGNATURE`, `BID_TOO_LOW`, `BID_MEETS_BUYOUT`.
+Errors: `409 AUCTION_NOT_ACTIVE`, `AUCTION_ENDED`, `BID_CONFLICT` (another bid or state change landed first); `400 OWN_ITEM`, `INVALID_SIGNATURE`, `BID_TOO_LOW`, `BID_MEETS_BUYOUT`.
 
 ---
 
@@ -510,7 +510,7 @@ Requires session + CSRF.
 - `reject`: owner only. Notifies the bidder. Returns `{ offer }`.
 - `withdraw`: bidder only. Returns `{ offer }`.
 
-Errors: `403 FORBIDDEN`, `409 OFFER_NOT_PENDING`, `OFFER_EXPIRED`, `ORDER_IN_PROGRESS`, `LISTING_CHANGED`, `400 INVALID_SIGNATURE`.
+Errors: `403 FORBIDDEN`, `409 OFFER_NOT_PENDING`, `OFFER_EXPIRED`, `ITEM_UNAVAILABLE`, `ORDER_IN_PROGRESS`, `LISTING_CHANGED`, `400 INVALID_SIGNATURE`. A concurrent withdrawal, decline, or expiry is detected before acceptance is recorded; the attempted order and listing reservation are unwound.
 
 ---
 
@@ -550,7 +550,7 @@ Payment Legs: <role>:<amountBase>:<recipientAddress>:<transferId>:<status>|<...>
 This signature confirms that the buyer submitted the listed UCT transfers for this order.
 ```
 
-Response `200`: `{ "order": OrderPublic }` with `status: "completed"`.
+Proof statuses must be wallet outcomes (`completed`, `delivered`, or `confirmed`) or the SDK’s `pending_confirmation` state for a certified-but-unconfirmed transfer. Pending confirmation is recorded without retrying so a buyer is never double-charged. Each transfer reference is recorded in `fm_payment_proofs` and cannot be reused across legs or orders. Response `200`: `{ "order": OrderPublic }` with `status: "completed"`.
 
 Errors: `400 PROOF_MISMATCH`, `PROOF_AMOUNT`, `PROOF_RECIPIENT`, `PROOF_REFERENCE`, `PROOF_STATUS`, `INVALID_SIGNATURE`; `409 ORDER_NOT_OPEN`, `ORDER_EXPIRED`, `OWNER_CHANGED`, `MISSING_AUTHORIZATION`.
 

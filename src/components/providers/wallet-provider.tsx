@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { AccountPublic } from "@/lib/shared/types";
 import {
   ApiClientError,
@@ -117,6 +118,7 @@ function clearStoredMeta(): void {
 }
 
 export function WalletProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const [wallet, setWallet] = useState<WalletState | null>(null);
   const [account, setAccountState] = useState<AccountPublic | null>(null);
   const [ready, setReady] = useState(false);
@@ -145,8 +147,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       sign: signLocalMessage,
     });
     setAccountState(verified.account);
+    router.refresh();
     return verified.account;
-  }, []);
+  }, [router]);
 
   const authenticateConnect = useCallback(async (meta: StoredMeta): Promise<AccountPublic> => {
     const verified = await authenticateWallet({
@@ -156,8 +159,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       sign: signConnectMessage,
     });
     setAccountState(verified.account);
+    router.refresh();
     return verified.account;
-  }, []);
+  }, [router]);
 
   const refreshBalanceFor = useCallback(async (kind: WalletKind): Promise<BalanceState | null> => {
     try {
@@ -334,9 +338,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const lockWallet = useCallback(async () => {
     const current = walletRef.current;
     if (!current || current.kind !== "local") return;
+    await logoutRequest();
     await lockLocalWallet();
+    setAccountState(null);
     applyWallet({ ...current, status: "locked", balance: null });
-  }, [applyWallet]);
+    router.refresh();
+  }, [applyWallet, router]);
 
   const disconnectWallet = useCallback(async () => {
     const current = walletRef.current;
@@ -351,7 +358,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     applyWallet(null);
     setAccountState(null);
     setConnectOpen(false);
-  }, [applyWallet]);
+    router.refresh();
+  }, [applyWallet, router]);
 
   const signMessage = useCallback(async (message: string): Promise<string> => {
     const current = walletRef.current;

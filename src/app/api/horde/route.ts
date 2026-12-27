@@ -13,6 +13,10 @@ import { NextRequest, NextResponse } from "next/server";
 const HORDE_API = "https://aihorde.net/api/v2";
 const ANON_KEY = "0000000000";
 
+function hordeKey(): string {
+  return process.env.AI_HORDE_API_KEY?.trim() || ANON_KEY;
+}
+
 const DEFAULT_MODEL = "AlbedoBase XL (SDXL)";
 
 export async function POST(req: NextRequest) {
@@ -38,7 +42,7 @@ export async function POST(req: NextRequest) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        apikey: ANON_KEY,
+        apikey: hordeKey(),
       },
       body: JSON.stringify({
         prompt,
@@ -82,7 +86,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const res = await fetch(`${HORDE_API}/generate/status/${encodeURIComponent(id)}`, {
-      headers: { apikey: ANON_KEY },
+      headers: { apikey: hordeKey() },
       signal: AbortSignal.timeout(20_000),
     });
     const data = await res.json().catch(() => ({}));

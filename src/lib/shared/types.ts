@@ -108,7 +108,8 @@ export interface ListingPublic {
   sellerVerified?: boolean;
   saleType: SaleType;
   price: string;
-  reservePrice?: string | null;
+  /** Whether the auction has a private reserve; the amount itself is never exposed publicly. */
+  hasReserve: boolean;
   buyoutPrice?: string | null;
   minIncrement?: string | null;
   minNextBid?: string | null;
@@ -128,6 +129,8 @@ export interface ListingPublic {
   royaltyBps: number;
   source: string;
   orderId?: string | null;
+  /** Price of the checkout currently reserving this listing, when one exists. */
+  orderPrice?: string | null;
 }
 
 export interface BidPublic {

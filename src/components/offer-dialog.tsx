@@ -51,7 +51,12 @@ export function OfferDialog({
     setBusy(false);
   }, [open]);
 
-  const listingPrice = nft.listing?.status === "active" ? nft.listing.price : null;
+  const listingPrice =
+    nft.listing?.status === "active"
+      ? nft.listing.saleType === "auction"
+        ? nft.listing.highestBidPrice ?? nft.listing.price
+        : nft.listing.price
+      : null;
 
   function suggestion(percent: number) {
     if (!listingPrice) return "";
@@ -118,7 +123,7 @@ export function OfferDialog({
             <div className="flex items-center justify-between">
               <Label htmlFor="offer-price">Your offer (UCT)</Label>
               {listingPrice ? (
-                <span className="text-[11px] text-muted-foreground">Listed at {formatUct(listingPrice)}</span>
+                <span className="text-[11px] text-muted-foreground">Reference price {formatUct(listingPrice)}</span>
               ) : null}
             </div>
             <div className="relative">
@@ -136,9 +141,9 @@ export function OfferDialog({
             {listingPrice ? (
               <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {[
-                  { label: "90% of ask", percent: 90 },
-                  { label: "80% of ask", percent: 80 },
-                  { label: "70% of ask", percent: 70 },
+                  { label: "90% of reference", percent: 90 },
+                  { label: "80% of reference", percent: 80 },
+                  { label: "70% of reference", percent: 70 },
                 ].map((option) => {
                   const value = suggestion(option.percent);
                   if (!value) return null;

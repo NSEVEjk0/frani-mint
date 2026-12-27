@@ -74,7 +74,8 @@ export default async function CreatorPage({ params, searchParams }: { params: Pa
   if (!profile) notFound();
 
   const tabRaw = first(sp.tab);
-  const tab = TABS.some((t) => t.key === tabRaw) ? (tabRaw as (typeof TABS)[number]["key"]) : "created";
+  const defaultTab = profile.stats.created > 0 ? "created" : "collected";
+  const tab = TABS.some((t) => t.key === tabRaw) ? (tabRaw as (typeof TABS)[number]["key"]) : defaultTab;
   const PAGE_SIZE = 24;
   const offsetRaw = Number(first(sp.offset) || "0");
   const offset = Number.isFinite(offsetRaw) ? Math.max(0, offsetRaw) : 0;
@@ -96,7 +97,7 @@ export default async function CreatorPage({ params, searchParams }: { params: Pa
 
   function href(nextTab: string, nextOffset = 0) {
     const q = new URLSearchParams();
-    if (nextTab !== "created") q.set("tab", nextTab);
+    if (nextTab !== defaultTab) q.set("tab", nextTab);
     if (nextOffset > 0) q.set("offset", String(nextOffset));
     const text = q.toString();
     return `/creators/${handle}${text ? `?${text}` : ""}`;
@@ -137,7 +138,7 @@ export default async function CreatorPage({ params, searchParams }: { params: Pa
               />
               <div className="pb-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="eyebrow text-primary/80">Creator studio</span>
+                  <span className="eyebrow text-primary/80">{profile.stats.created > 0 ? "Creator studio" : "Collector profile"}</span>
                   {profile.verified ? (
                     <span className="inline-flex items-center gap-1 text-[11px] text-primary">
                       <VerifiedSeal size={13} /> Verified by Frani Mint

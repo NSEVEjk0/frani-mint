@@ -120,12 +120,13 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
   const [listNft, setListNft] = useState<NftCardData | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const posterRef = useRef<HTMLInputElement | null>(null);
+  const aiRunRef = useRef(0);
 
   const connected = wallet?.status === "connected";
   const locked = wallet?.status === "locked";
   const needsReconnect = wallet?.status === "needs_reconnect";
 
-  const { data: collectionData, mutate: mutateCollections } = useSWR<{ collections: CollectionCardData[] }>(
+  const { data: collectionData, isLoading: collectionsLoading, error: collectionsError, mutate: mutateCollections } = useSWR<{ collections: CollectionCardData[] }>(
     connected && wallet?.chainPubkey ? `/api/collections?creator=${wallet.chainPubkey}` : null,
     (url: string) => apiFetch(url),
     { revalidateOnFocus: true }
@@ -175,6 +176,22 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
     return true;
   })();
 
+  function cancelAiRun() {
+    aiRunRef.current += 1;
+    setAiBusy(false);
+    setAiStatus("");
+  }
+
+  function chooseSource(next: ArtSource) {
+    if (aiBusy) cancelAiRun();
+    if (next !== source && (next === "upload" || next === "ai")) {
+      setProcessed(null);
+      setMedia(null);
+    }
+    setSource(next);
+    setError("");
+  }
+
   function goTo(next: Step) {
     setError("");
     setStep(next);
@@ -200,6 +217,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
 
   async function handleUploadFile(file: File | undefined | null) {
     if (!file) return;
+    if (aiBusy) cancelAiRun();
     setError("");
     setUploading(true);
     try {
@@ -238,28 +256,36 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
       return;
     }
     setError("");
+    const run = ++aiRunRef.current;
     setAiBusy(true);
     setAiStatus("Queuing your request with AI Horde…");
     try {
       const { id } = await submitHorde(aiPrompt.trim(), aiModel);
+      if (run !== aiRunRef.current) return;
       const dataUrl = await waitForHorde(id, (status) => {
+        if (run !== aiRunRef.current) return;
         if (status.queue != null && status.queue > 0) setAiStatus(`Waiting in the Horde queue — position ${status.queue + 1}.`);
         else if (status.processing) setAiStatus("A worker is painting your image now.");
         else setAiStatus("Preparing your image…");
       });
+      if (run !== aiRunRef.current) return;
       setAiStatus("Optimizing and storing the image…");
       const file = await dataUrlToFile(dataUrl, "ai-artwork.jpg");
       const image = await processImage(file);
-      setProcessed(image);
       const uploaded = await uploadProcessedImage(image);
+      if (run !== aiRunRef.current) return;
+      setProcessed(image);
       setMedia(uploaded);
       setSource("ai");
       toast.success("AI image created and ready to mint.");
     } catch (err) {
+      if (run !== aiRunRef.current) return;
       setError(err instanceof Error ? err.message : "The AI generation could not be completed.");
     } finally {
-      setAiBusy(false);
-      setAiStatus("");
+      if (run === aiRunRef.current) {
+        setAiBusy(false);
+        setAiStatus("");
+      }
     }
   }
 
@@ -436,6 +462,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 Publish the work for sale right away, or leave it in your collection while you decide on a price. You can
                 list, auction, or invite offers at any time from the studio.
+                {minted.length > 1 ? " Listings apply per copy; each edition can be priced separately from its work page or the studio." : ""}
               </p>
               <div className="mt-7 grid gap-2">
                 {first ? (
@@ -561,7 +588,16 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                   existing collections or create a new home for this piece.
                 </p>
 
-                {collections.length === 0 ? (
+                {collectionsLoading ? (
+                  <div className="mt-6 flex items-center gap-3 rounded-2xl border border-border/70 bg-background/35 px-4 py-5 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading your collections…
+                  </div>
+                ) : collectionsError ? (
+                  <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/[0.06] p-5 text-sm text-red-100/90">
+                    <span>{collectionsError instanceof Error ? collectionsError.message : "Your collections could not be loaded."}</span>
+                    <Button type="button" variant="outline" size="sm" onClick={() => void mutateCollections()}>Try again</Button>
+                  </div>
+                ) : collections.length === 0 ? (
                   <div className="mt-6 rounded-2xl border border-dashed border-border/80 bg-background/35 p-8 text-center">
                     <p className="display text-2xl text-foreground">You have not created a collection yet.</p>
                     <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
@@ -641,7 +677,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                     <button
                       key={option.value}
                       type="button"
-                      onClick={() => { setSource(option.value); setError(""); }}
+                      onClick={() => chooseSource(option.value)}
                       className={cn(
                         "flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center text-xs font-medium transition-all",
                         source === option.value
@@ -732,6 +768,10 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                       onChange={(e) => void handleUploadFile(e.target.files?.[0])}
                     />
                     <div
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Upload artwork image"
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileRef.current?.click(); } }}
                       onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
                       onDragLeave={() => setDragging(false)}
                       onDrop={(e) => { e.preventDefault(); setDragging(false); void handleUploadFile(e.dataTransfer.files?.[0]); }}
@@ -810,9 +850,14 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                       </Button>
                     </div>
                     {aiBusy ? (
-                      <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-xs text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                        {aiStatus || "Working with AI Horde…"}
+                      <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-xs text-muted-foreground">
+                        <span className="flex items-center gap-3">
+                          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                          {aiStatus || "Working with AI Horde…"}
+                        </span>
+                        <button type="button" onClick={cancelAiRun} className="shrink-0 text-primary underline-offset-2 hover:underline">
+                          Cancel
+                        </button>
                       </div>
                     ) : null}
                     {processed && media && !aiBusy ? (
@@ -987,6 +1032,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                           <div key={trait.id} className="flex items-center gap-2">
                             <Input
                               placeholder="Trait name"
+                              aria-label="Trait name"
                               value={trait.traitType}
                               onChange={(e) => updateTrait(trait.id, { traitType: e.target.value })}
                               maxLength={40}
@@ -994,6 +1040,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                             />
                             <Input
                               placeholder="Value"
+                              aria-label="Trait value"
                               value={trait.value}
                               onChange={(e) => updateTrait(trait.id, { value: e.target.value })}
                               maxLength={80}
@@ -1036,6 +1083,29 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                     </div>
                   ))}
                 </div>
+
+                {description.trim() || cleanTraits.length > 0 ? (
+                  <div className="mt-6 grid gap-5 rounded-2xl border border-border/70 bg-background/35 p-4 sm:grid-cols-[1.2fr_0.8fr]">
+                    <div>
+                      <p className="eyebrow mb-2">Description</p>
+                      <p className="whitespace-pre-line text-[13px] leading-relaxed text-muted-foreground">{description.trim() || "No description supplied."}</p>
+                    </div>
+                    <div>
+                      <p className="eyebrow mb-2">Custom traits</p>
+                      {cleanTraits.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {cleanTraits.map((trait) => (
+                            <span key={`${trait.traitType}:${trait.value}`} className="rounded-full border border-border/70 px-2.5 py-1 text-[11px] text-muted-foreground">
+                              {trait.traitType}: <span className="text-foreground">{trait.value}</span>
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-[13px] text-muted-foreground">None supplied.</p>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="mt-5 rounded-2xl border border-border/70 bg-background/40 p-4 text-[11.5px] leading-relaxed text-muted-foreground">
                   <p className="flex items-start gap-2">

@@ -25,6 +25,9 @@ describe("UCT arithmetic", () => {
   it("round-trips base units without floating point drift", () => {
     expect(fromBaseUnits(toBaseUnits("12345.678901"))).toBe("12345.678901");
     expect(formatUct("25")).toBe("25 UCT");
+    expect(formatUct("0.123456")).toBe("0.123456 UCT");
+    expect(formatUct("0.06172835")).toBe("0.06172835 UCT");
+    expect(toBaseUnits("0.06172835")).toBe(61728350000000000n);
     expect(compareUct("2.0", "2")).toBe(0);
     expect(compareUct("0.11", "0.1")).toBe(1);
   });

@@ -1,5 +1,6 @@
 import type { ActivityItem, MediaType } from "@/lib/shared/types";
 import { dbOne, dbQuery, dbRun, jsonOr, newId, nowIso, num, optStr, str } from "@/lib/server/db";
+import { normalizeDirectAddress } from "@/lib/server/signing";
 
 type Row = Record<string, unknown>;
 
@@ -33,7 +34,7 @@ export function activityStatement(
       input.type,
       at,
       input.actorPubkey?.toLowerCase() ?? null,
-      input.actorAddress?.toLowerCase() ?? null,
+      input.actorAddress ? normalizeDirectAddress(input.actorAddress) : null,
       input.actorHandle ?? null,
       input.nftId ?? null,
       input.collectionId ?? null,
