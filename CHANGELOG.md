@@ -80,7 +80,8 @@ The first complete release of Frani Mint: a self-custodial studio and marketplac
 - Palette-reactive work, collection, and creator cards with separate deep accents for cream surfaces and soft luminous accents for dark artwork overlays.
 - Aperture ornament motif, print-registration crop marks, light-sweep media sheen, metallic primary buttons, gilded bronzed frames, and cream glass header and footer treatments.
 - Pastel jewel-tone avatars with deep ink initials, semantic light-theme status colors, cream dialogs and menus, and a light Open Graph image, favicon theme color, and web manifest.
-- Responsive hero composition with a full-width mobile title, stacked price pill, and consistent accent headings across marketplace, studio, agents, and documentation pages.
+- Asymmetric gallery-wall hero with the featured work anchored to one side and a dossier column on the other carrying price, countdown, next work, and registry record; responsive mosaic on mobile without centered empty margins.
+- Consistent accent headings across marketplace, studio, agents, and documentation pages.
 
 ### Security
 

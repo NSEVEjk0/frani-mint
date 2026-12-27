@@ -61,6 +61,7 @@ Rules:
 ## 4. Layout and spacing
 
 - Maximum content width: 1280 px (`max-w-7xl`) with 20 px mobile gutters and 32 px desktop gutters.
+- The homepage hero uses an asymmetric gallery wall: the featured work is anchored to one side, while a dossier column on the opposite side carries price, countdown, status badges, the next work on the wall, and the registry record. On small screens the dossier stacks beneath the work in a two-column mosaic, so the composition never floats as a centered card with empty margins.
 - Page vertical rhythm: 40–56 px top padding for interior pages; 80–112 px between major home sections.
 - Radii: pills for buttons and chips; 12 px fields; 16–24 px cards; 28–32 px hero and modal surfaces.
 - Borders: 1 px warm hairlines at 16–60% opacity. Shadows are soft, deep, and directional; colour glows are always low-opacity and derived from artwork or jewel accents.

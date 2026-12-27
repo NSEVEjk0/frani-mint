@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Sparkles,
   Terminal,
+  Timer,
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -51,6 +52,20 @@ export default async function HomePage() {
   const third = data.featured[2] ?? null;
   const heroListing = hero?.listing;
   const heroIsAuction = heroListing?.saleType === "auction";
+  const heroIsLiveAuction = hero ? data.auctions.some((a) => a.id === hero.id) : false;
+  const miniWork = second ?? third ?? null;
+  const heroPriceHeading = heroListing
+    ? heroIsAuction
+      ? heroListing.highestBidPrice
+        ? "Current bid"
+        : "Starting bid"
+      : "Price"
+    : "Status";
+  const heroPriceValue = heroListing
+    ? formatUct(heroIsAuction ? heroListing.highestBidPrice ?? heroListing.price : heroListing.price)
+    : hero
+      ? "Unlisted"
+      : "Opening soon";
 
   return (
     <>
@@ -61,14 +76,14 @@ export default async function HomePage() {
         <div className="pointer-events-none absolute right-[-10%] top-[-6rem] h-[34rem] w-[34rem] rounded-full bg-plum/[0.12] blur-3xl aurora-drift-c" />
         <div className="pointer-events-none absolute left-1/3 top-1/2 h-[22rem] w-[22rem] rounded-full bg-champagne/[0.06] blur-3xl aurora-drift-a" />
         <div className="mx-auto max-w-7xl px-5 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20">
-          <div className="grid items-center gap-14 lg:grid-cols-[1.06fr_0.94fr] lg:gap-16">
+          <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 xl:gap-16">
             <div className="animate-fade-up">
               <div className="mb-7 flex items-center gap-3">
                 <span className="h-px w-10 bg-gradient-to-r from-primary via-ember/80 to-transparent" />
                 <span className="h-1 w-1 rotate-45 bg-primary" />
                 <span className="eyebrow text-primary/90">The collectibles marketplace for Unicity</span>
               </div>
-              <h1 className="display text-[3.3rem] leading-[0.96] text-foreground sm:text-[4.6rem] lg:text-[5.2rem]">
+              <h1 className="display text-[3.3rem] leading-[0.96] text-foreground sm:text-[4.6rem] lg:text-[3.5rem] xl:text-[4.4rem]">
                 Art that carries
                 <br />
                 its own{" "}
@@ -104,126 +119,181 @@ export default async function HomePage() {
               </div>
             </div>
 
-            {/* Hero artwork composition */}
-            <div className="crop-marks relative mx-auto w-full max-w-[540px] animate-fade-up p-3 [animation-delay:120ms]">
-              <div className="pointer-events-none absolute -left-16 -top-16 hidden text-primary/20 sm:block">
-                <BrandMark size={150} />
-              </div>
+            {/* Hero gallery wall */}
+            <div className="crop-marks relative w-full min-w-0 animate-fade-up p-2 [animation-delay:120ms] sm:p-3">
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-primary/[0.11]">
-                <ApertureOrnament size={610} />
+                <ApertureOrnament size={640} />
               </div>
-              <div className="pointer-events-none absolute -left-20 top-1/4 h-64 w-64 rounded-full bg-petrol/[0.2] blur-3xl aurora-drift-b" />
-              <div className="pointer-events-none absolute -right-20 bottom-6 h-72 w-72 rounded-full bg-ember/[0.2] blur-3xl aurora-drift-c" />
-              <div className="pointer-events-none absolute -inset-6 rounded-[3rem] bg-[radial-gradient(circle_at_50%_40%,rgba(213,193,154,0.12),transparent_62%)] blur-2xl" />
+              <div className="pointer-events-none absolute -left-16 top-1/4 h-64 w-64 rounded-full bg-petrol/[0.2] blur-3xl aurora-drift-b" />
+              <div className="pointer-events-none absolute -right-16 bottom-6 h-72 w-72 rounded-full bg-ember/[0.2] blur-3xl aurora-drift-c" />
+              <div className="pointer-events-none absolute -inset-4 rounded-[3rem] bg-[radial-gradient(circle_at_50%_40%,rgba(213,193,154,0.13),transparent_62%)] blur-2xl" />
 
-              {hero ? (
-                <Link
-                  href={`/asset/${hero.id}`}
-                  className="gilded-frame group surface-elevated relative block overflow-hidden rounded-[1.75rem] transition-transform duration-500 hover:-translate-y-1"
-                >
-                  <div className="media-shell relative aspect-[4/5] overflow-hidden">
-                    <div className="h-full w-full transition-transform duration-700 group-hover:scale-[1.03]">
-                      <NftMedia nft={hero} priority />
+              <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,0.66fr)]">
+                {/* Main featured work, anchored to one side */}
+                {hero ? (
+                  <Link
+                    href={`/asset/${hero.id}`}
+                    className="gilded-frame group surface-elevated relative block min-w-0 self-start overflow-hidden rounded-[1.75rem] transition-transform duration-500 hover:-translate-y-1"
+                  >
+                    <div className="media-shell relative aspect-[4/5] overflow-hidden sm:aspect-[5/7]">
+                      <div className="h-full w-full transition-transform duration-700 group-hover:scale-[1.03]">
+                        <NftMedia nft={hero} priority />
+                      </div>
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/25" />
+                      <div
+                        className="pointer-events-none absolute inset-0 opacity-60 mix-blend-screen"
+                        style={{
+                          background:
+                            "radial-gradient(90% 65% at 18% 100%, rgb(var(--card-accent-soft, 240 226 196) / 0.24), transparent 68%)",
+                        }}
+                      />
+                      <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                        {heroIsLiveAuction ? (
+                          <Badge variant="live" className="gap-1.5 border-ember/45 bg-[#1d110f]/65 px-2.5 text-[10px] uppercase tracking-[0.14em] text-ember-light backdrop-blur-md">
+                            <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-ember-light" /> Live auction
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-white/20 bg-black/45 px-2.5 text-[10px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-md">
+                            Featured work
+                          </Badge>
+                        )}
+                        <Badge variant="outline" className="border-white/20 bg-black/45 font-mono text-[10px] text-white/90 backdrop-blur-md">
+                          {hero.editionSize > 1 ? `Edition ${hero.editionNumber} / ${hero.editionSize}` : "1 of 1"}
+                        </Badge>
+                      </div>
+                      <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 sm:inset-x-5 sm:bottom-5">
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#ecd2a0]">
+                            {hero.collectionName}
+                            {hero.collectionVerified ? <VerifiedSeal size={12} /> : null}
+                          </p>
+                          <h2 className="display mt-1.5 line-clamp-2 text-[1.6rem] leading-[1.04] text-white sm:text-[1.75rem] xl:text-[2.1rem]">
+                            {hero.name}
+                          </h2>
+                          <p className="mt-2 flex items-center gap-2 text-xs text-white/80">
+                            <Avatar name={hero.creatorName} src={hero.creatorAvatarUrl} seed={hero.creatorPubkey} size={20} />
+                            <span className="truncate">{hero.creatorName}</span>
+                            {hero.creatorVerified ? <VerifiedSeal size={12} /> : null}
+                          </p>
+                        </div>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-md transition-colors group-hover:border-white/50 group-hover:bg-white group-hover:text-foreground">
+                          <ArrowUpRight className="h-4 w-4" />
+                        </span>
+                      </div>
                     </div>
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
-                    <div className="absolute left-5 top-5 flex flex-wrap gap-2">
-                      {data.auctions.some((a) => a.id === hero.id) ? (
-                        <Badge variant="live" className="glass-strong gap-1.5 border-primary/35 text-[10px] uppercase tracking-[0.16em]">
+                  </Link>
+                ) : (
+                  <div className="gilded-frame surface-elevated relative min-w-0 self-start overflow-hidden rounded-[1.75rem]">
+                    <div className="media-shell relative aspect-[4/5] overflow-hidden">
+                      <GenerativeArt seed={42} style="meridian" palette="champagne" title="Meridian study" />
+                    </div>
+                    <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/15 bg-black/55 p-4 backdrop-blur-xl">
+                      <p className="eyebrow text-[#ecd2a0]">The first light</p>
+                      <p className="display mt-1 text-3xl text-white">Meridian study</p>
+                      <p className="mt-2 text-xs text-white/70">A generative work from the Frani Mint studio.</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Gallery dossier on the opposite side */}
+                <div className="grid min-w-0 grid-cols-2 gap-3 sm:flex sm:flex-col">
+                  <div className="surface relative col-span-2 overflow-hidden p-4 sm:col-span-1">
+                    <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/15 blur-2xl" />
+                    <div className="relative flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                          {heroPriceHeading}
+                        </p>
+                        <p className="mt-1.5 whitespace-nowrap font-mono text-[1.5rem] font-medium leading-none text-foreground xl:text-[1.7rem]">
+                          {heroPriceValue}
+                        </p>
+                      </div>
+                      {heroListing?.expiresAt ? (
+                        <div className="shrink-0 text-right">
+                          <p className="flex items-center justify-end gap-1 text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                            <Timer className="h-3 w-3" /> Ends in
+                          </p>
+                          <p className="mt-1 font-mono text-[11px] text-foreground">
+                            <Countdown target={heroListing.expiresAt} />
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
+                    <div className="relative mt-3 flex flex-wrap items-center gap-1.5">
+                      {heroIsLiveAuction ? (
+                        <Badge variant="live" className="gap-1.5">
                           <span className="status-dot animate-pulse-soft" /> Live auction
                         </Badge>
                       ) : heroListing ? (
-                        <Badge variant="secondary" className="glass-strong border-border/70 text-[10px] uppercase tracking-[0.16em]">
-                          Featured work
+                        <Badge variant="secondary">Fixed price</Badge>
+                      ) : (
+                        <Badge variant="muted">{hero ? "Not listed" : "Opening soon"}</Badge>
+                      )}
+                      {hero ? (
+                        <Badge variant="outline" className="border-primary/25 text-[10px] text-primary/90">
+                          {hero.editionSize > 1 ? `Edition ${hero.editionNumber} / ${hero.editionSize}` : "1 of 1"}
                         </Badge>
                       ) : null}
-                      {hero.editionSize > 1 ? (
-                        <Badge variant="secondary" className="glass-strong border-border/70 font-mono text-[10px]">
-                          Edition {hero.editionNumber} / {hero.editionSize}
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary" className="glass-strong border-border/70 font-mono text-[10px]">
-                          1 of 1
-                        </Badge>
-                      )}
                     </div>
-                    <div className="absolute inset-x-5 bottom-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
-                      <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#ecd2a0]">
-                          {hero.collectionName}
-                          {hero.collectionVerified ? <VerifiedSeal size={12} /> : null}
-                        </p>
-                        <h2 className="display mt-1.5 line-clamp-2 text-[1.9rem] leading-[1.05] text-white sm:text-[2.15rem]">{hero.name}</h2>
-                        <p className="mt-2 flex items-center gap-2 text-xs text-white/75">
-                          <Avatar name={hero.creatorName} src={hero.creatorAvatarUrl} seed={hero.creatorPubkey} size={20} />
-                          {hero.creatorName}
-                          {hero.creatorVerified ? <VerifiedSeal size={12} /> : null}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3 self-start rounded-2xl border border-white/15 bg-[linear-gradient(150deg,rgba(20,16,14,0.72),rgba(8,7,6,0.58))] px-3.5 py-2.5 shadow-[inset_0_1px_0_rgba(255,246,228,0.1)] backdrop-blur-xl sm:flex-col sm:items-end sm:gap-0 sm:px-4 sm:py-3 sm:text-right">
-                        <p className="text-[9px] uppercase tracking-[0.16em] text-white/60">
-                          {heroListing
-                            ? heroIsAuction
-                              ? heroListing.highestBidPrice
-                                ? "Current bid"
-                                : "Starting bid"
-                              : "Price"
-                            : "Status"}
-                        </p>
-                        <p className="font-mono text-base text-white sm:mt-0.5 sm:text-lg">
-                          {heroListing
-                            ? formatUct(heroIsAuction ? heroListing.highestBidPrice ?? heroListing.price : heroListing.price)
-                            : "Unlisted"}
-                        </p>
-                        {heroListing?.expiresAt ? (
-                          <p className="text-[10px] text-white/60 sm:mt-0.5">
-                            <Countdown target={heroListing.expiresAt} />
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
+                    {hero ? (
+                      <Link
+                        href={`/asset/${hero.id}`}
+                        className="relative mt-3.5 inline-flex items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-foreground"
+                      >
+                        Open the work <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    ) : null}
                   </div>
-                </Link>
-              ) : (
-                <div className="surface-elevated relative overflow-hidden rounded-[1.75rem]">
-                  <div className="media-shell aspect-[4/5] overflow-hidden">
-                    <GenerativeArt seed={42} style="meridian" palette="champagne" title="Meridian study" />
-                  </div>
-                  <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/10 bg-black/50 p-4 backdrop-blur-xl">
-                    <p className="eyebrow text-[#ecd2a0]">The first light</p>
-                    <p className="display mt-1 text-3xl text-white">Meridian study</p>
-                    <p className="mt-2 text-xs text-white/65">A generative work from the Frani Mint studio.</p>
-                  </div>
-                </div>
-              )}
 
-              {second ? (
-                <Link
-                  href={`/asset/${second.id}`}
-                  className="gilded-frame surface-elevated absolute left-0 top-[44%] z-20 hidden w-36 -translate-x-8 -translate-y-1/2 overflow-hidden rounded-2xl transition-transform duration-500 hover:-translate-y-[53%] sm:block lg:-translate-x-12"
-                >
-                  <div className="media-shell aspect-square overflow-hidden">
-                    <NftMedia nft={second} />
-                  </div>
-                  <div className="flex items-center justify-between gap-2 p-3">
-                    <p className="truncate text-xs font-medium">{second.name}</p>
-                    <span className="shrink-0 font-mono text-[10px] text-primary">
-                      {second.listing ? formatUct(second.listing.price) : "View"}
+                  {miniWork ? (
+                    <Link
+                      href={`/asset/${miniWork.id}`}
+                      className="gilded-frame group surface-elevated relative col-span-2 flex min-h-0 flex-col overflow-hidden rounded-2xl transition-transform duration-500 hover:-translate-y-0.5 sm:col-span-1 sm:flex-1"
+                    >
+                      <div className="media-shell relative aspect-[16/9] w-full overflow-hidden sm:aspect-auto sm:min-h-0 sm:flex-1">
+                        <div className="h-full w-full transition-transform duration-700 group-hover:scale-[1.04]">
+                          <NftMedia nft={miniWork} />
+                        </div>
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                        <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/45 px-2 py-0.5 text-[9px] uppercase tracking-[0.14em] text-white/85 backdrop-blur-md">
+                          Next on the wall
+                        </span>
+                      </div>
+                      <div className="flex shrink-0 items-center justify-between gap-2 p-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-foreground">{miniWork.name}</p>
+                          <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{miniWork.creatorName}</p>
+                        </div>
+                        <span className="shrink-0 font-mono text-[10px] text-primary">
+                          {miniWork.listing
+                            ? formatUct(miniWork.listing.highestBidPrice ?? miniWork.listing.price)
+                            : "View"}
+                        </span>
+                      </div>
+                    </Link>
+                  ) : (
+                    <div className="surface col-span-2 flex flex-col justify-center gap-2 p-4 sm:col-span-1 sm:flex-1">
+                      <Sparkles className="h-4 w-4 text-primary" />
+                      <p className="display text-lg leading-tight text-foreground">More work is on its way.</p>
+                      <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        The first collection is being prepared for the gallery wall.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="surface col-span-2 flex items-center gap-2.5 px-3.5 py-3 sm:col-span-1 lg:hidden xl:flex">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-petrol/35 bg-petrol/[0.08] text-petrol">
+                      <ShieldCheck className="h-3.5 w-3.5" />
                     </span>
-                  </div>
-                </Link>
-              ) : null}
-
-              {third ? (
-                <div className="gilded-frame surface-elevated absolute -right-4 -top-8 hidden w-36 overflow-hidden rounded-2xl lg:block">
-                  <div className="media-shell aspect-square overflow-hidden">
-                    <NftMedia nft={third} />
-                  </div>
-                  <div className="px-3 py-2.5">
-                    <p className="truncate text-[11px] font-medium">{third.name}</p>
-                    <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">{third.creatorName}</p>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-foreground">Registry countersigned</p>
+                      <p className="truncate font-mono text-[9px] text-muted-foreground">
+                        {hero ? `franimint-cert/1 · ${hero.metadataHash.slice(0, 12)}…` : "franimint-cert/1 · testnet2"}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              ) : null}
+              </div>
             </div>
           </div>
         </div>
@@ -481,7 +551,7 @@ export default async function HomePage() {
       </section>
 
       {/* Agent access */}
-      <section className="relative border-t border-border/50">
+      <section className="relative overflow-hidden border-t border-border/50">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_18%,rgba(46,127,122,0.09),transparent_50%),radial-gradient(ellipse_at_88%_82%,rgba(124,75,107,0.1),transparent_50%)]" />
         <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
           <div className="grid gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16">
