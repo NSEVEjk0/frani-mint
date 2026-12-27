@@ -63,6 +63,15 @@ The first complete release of Frani Mint: a self-custodial studio and marketplac
 - Unit tests for UCT arithmetic and payment splits, and end-to-end registry integration tests for authentication, minting, certificates, primary and secondary sales, offers, auctions, and ownership guards.
 - Documentation covering architecture, API, provenance, security, deployment, operations, design, roadmap, contribution, and licensing.
 
+#### Design and experience
+
+- Nocturnal gallery visual system pairing warm ink with champagne, petrol, plum, and ember accents across aurora washes, metallic buttons, and gilded hairline frames.
+- Instrument Serif accent italic for highlighted headline phrases, large editorial statistics, and certificate-style emphasis, alongside Fraunces, Inter, and JetBrains Mono.
+- Archival grain, fine twill weave, architectural bay lines, soft vignette, and slow aurora drift built into the ambient background.
+- Palette-reactive work, collection, and creator cards that borrow hover borders, glows, badge tints, and accent dots from each artwork's own palette.
+- Aperture ornament motif, print-registration crop marks, light-sweep media sheen, metallic primary buttons, and richer glass header and footer treatments.
+- Responsive hero composition with a full-width mobile title, stacked price pill, and consistent accent headings across marketplace, studio, and documentation pages.
+
 ### Security
 
 - Added DIRECT address checksum validation.

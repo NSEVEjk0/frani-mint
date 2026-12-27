@@ -380,10 +380,15 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
       {/* Header */}
       <div className="flex flex-col gap-6 border-b border-border/60 pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="eyebrow mb-3">Creator studio</p>
+          <p className="mb-3 inline-flex items-center gap-2.5">
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-1 w-1 rotate-45 bg-primary/90" />
+            <span className="eyebrow">Creator studio</span>
+          </p>
           <h1 className="display text-[2.4rem] leading-[1.04] text-foreground sm:text-[3.3rem]">
             Manage your collections, listings,
-            <br className="hidden sm:block" /> offers, and sales in one place.
+            <br className="hidden sm:block" /> offers, and sales{" "}
+            <span className="display-italic text-foil text-[1.08em] leading-[0.9]">in one place</span>.
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
             Publish new work, manage every listing and auction, respond to offers, and follow the money from each sale.

@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import { NftMedia } from "@/components/nft-media";
 import { NftCard } from "@/components/nft-card";
 import { AssetTradePanel } from "@/components/asset-trade-panel";
@@ -23,6 +24,7 @@ import { VerifiedSeal } from "@/components/verified-seal";
 import { ShareButton } from "@/components/share-button";
 import { AssetFavoriteButton } from "@/components/asset-favorite-button";
 import { SectionHeading } from "@/components/section-heading";
+import { ApertureOrnament } from "@/components/aperture-ornament";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getNftDetail } from "@/lib/server/nfts";
@@ -30,6 +32,7 @@ import { getSessionPubkey } from "@/lib/server/auth";
 import { runMaintenance } from "@/lib/server/maintenance";
 import { formatUct } from "@/lib/shared/money";
 import { formatDate, shortAddress, truncate } from "@/lib/shared/format";
+import { paletteAccent } from "@/lib/shared/generative";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -98,6 +101,11 @@ export default async function AssetPage({ params, searchParams }: { params: Para
       ? "bidder"
       : "none";
   const latestTransfer = nft.transfers[nft.transfers.length - 1];
+  const accent = paletteAccent(nft.artPalette);
+  const accentStyle = {
+    "--card-accent": accent.accent,
+    "--card-accent-2": accent.accent2,
+  } as CSSProperties;
 
   function tabHref(next: string) {
     return next === "details" ? `/asset/${id}` : `/asset/${id}?tab=${next}`;
@@ -130,37 +138,72 @@ export default async function AssetPage({ params, searchParams }: { params: Para
 
       <div className="grid gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
         {/* Artwork */}
-        <div className="min-w-0">
-          <div className="media-shell relative aspect-square overflow-hidden rounded-[1.75rem] border border-border/70">
-            <NftMedia nft={nft} controls fit="contain" priority />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/35 to-transparent" />
-            <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-              <Badge variant="secondary" className="glass-strong border-white/10 text-[10px] uppercase tracking-[0.14em] text-white/85">
-                {MEDIA_LABEL[nft.mediaType] ?? "Digital work"}
-              </Badge>
-              {nft.editionSize > 1 ? (
-                <Badge variant="secondary" className="glass-strong border-white/10 font-mono text-[10px] text-white/85">
-                  Edition {nft.editionNumber} / {nft.editionSize}
-                </Badge>
-              ) : (
-                <Badge variant="secondary" className="glass-strong border-white/10 font-mono text-[10px] text-white/85">
-                  1 of 1
-                </Badge>
-              )}
+        <div className="min-w-0" style={accentStyle}>
+          <div className="relative">
+            <div
+              className="pointer-events-none absolute -inset-6 rounded-[2.5rem] opacity-70 blur-3xl"
+              style={{
+                background:
+                  "radial-gradient(circle at 25% 20%, rgb(var(--card-accent) / 0.22), transparent 55%), radial-gradient(circle at 80% 85%, rgb(var(--card-accent-2) / 0.18), transparent 55%)",
+              }}
+            />
+            <div className="pointer-events-none absolute -right-10 -top-10 hidden text-primary/[0.14] sm:block">
+              <ApertureOrnament size={220} spin={false} />
             </div>
-            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-[10px] text-white/70 backdrop-blur-md">
-              <ShieldCheck className="h-3 w-3 text-primary" /> Signed registry record · {nft.tokenId.slice(0, 12)}…
+            <div className="gilded-frame group relative">
+              <div className="media-shell relative aspect-square overflow-hidden rounded-[1.75rem] border border-border/70">
+                <NftMedia nft={nft} controls fit="contain" priority />
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
+                <div
+                  className="pointer-events-none absolute inset-0 mix-blend-screen opacity-60"
+                  style={{
+                    background:
+                      "radial-gradient(80% 60% at 15% 100%, rgb(var(--card-accent) / 0.2), transparent 68%)",
+                  }}
+                />
+                <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+                  <Badge
+                    variant="secondary"
+                    className="glass-strong border-white/15 bg-black/40 text-[10px] uppercase tracking-[0.14em] text-white/90"
+                  >
+                    {MEDIA_LABEL[nft.mediaType] ?? "Digital work"}
+                  </Badge>
+                  {nft.editionSize > 1 ? (
+                    <Badge
+                      variant="secondary"
+                      className="glass-strong border-[rgb(var(--card-accent)/0.45)] bg-black/40 font-mono text-[10px] text-[rgb(var(--card-accent))]"
+                    >
+                      Edition {nft.editionNumber} / {nft.editionSize}
+                    </Badge>
+                  ) : (
+                    <Badge
+                      variant="secondary"
+                      className="glass-strong border-[rgb(var(--card-accent)/0.45)] bg-black/40 font-mono text-[10px] text-[rgb(var(--card-accent))]"
+                    >
+                      1 of 1
+                    </Badge>
+                  )}
+                </div>
+                <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[10px] text-white/75 backdrop-blur-md">
+                  <ShieldCheck className="h-3 w-3 text-[rgb(var(--card-accent))]" /> Signed registry record · {nft.tokenId.slice(0, 12)}…
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div
+            className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4"
+          >
             {[
-              { label: "Edition", value: nft.editionSize > 1 ? `${nft.editionNumber} of ${nft.editionSize}` : "Unique" },
-              { label: "Minted", value: formatDate(nft.mintedAt) },
-              { label: "Royalty", value: `${nft.royaltyBps / 100}%` },
-              { label: "Media", value: nft.mediaType === "generative" ? "Generative" : nft.mediaType === "ai" ? "AI-assisted" : nft.mediaType === "video" ? "Video" : nft.mediaType === "audio" ? "Audio" : "Image" },
+              { label: "Edition", value: nft.editionSize > 1 ? `${nft.editionNumber} of ${nft.editionSize}` : "Unique", tone: "before:bg-primary" },
+              { label: "Minted", value: formatDate(nft.mintedAt), tone: "before:bg-petrol-light" },
+              { label: "Royalty", value: `${nft.royaltyBps / 100}%`, tone: "before:bg-ember-light" },
+              { label: "Media", value: nft.mediaType === "generative" ? "Generative" : nft.mediaType === "ai" ? "AI-assisted" : nft.mediaType === "video" ? "Video" : nft.mediaType === "audio" ? "Audio" : "Image", tone: "before:bg-plum-light" },
             ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-border/60 bg-card/45 px-3.5 py-3">
+              <div
+                key={item.label}
+                className={`relative overflow-hidden rounded-xl border border-border/60 bg-[linear-gradient(160deg,rgba(255,246,228,0.035),rgba(255,246,228,0.008))] px-3.5 py-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:opacity-70 ${item.tone}`}
+              >
                 <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{item.label}</p>
                 <p className="mt-1 font-mono text-xs text-foreground">{item.value}</p>
               </div>

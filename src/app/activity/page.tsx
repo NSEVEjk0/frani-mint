@@ -64,25 +64,34 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
       <AutoRefresh />
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
-          <p className="eyebrow mb-4">Activity</p>
+          <p className="mb-4 inline-flex items-center gap-2.5">
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-1 w-1 rotate-45 bg-petrol-light/90" />
+            <span className="eyebrow">Activity</span>
+          </p>
           <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
-            Follow the market as every mint,
-            <br className="hidden sm:block" /> bid, and sale happens.
+            Follow the market,
+            <br className="hidden sm:block" />{" "}
+            <span className="display-italic text-foil text-[1.08em] leading-[0.9]">as it happens</span>.
           </h1>
           <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Every mint, listing, bid, offer, auction result, and settled sale is written to the registry with its actor
             and asset. Follow the feed to see what collectors are watching and which works are moving.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-4 rounded-2xl border border-border/70 bg-card/45 px-6 py-5 lg:shrink-0">
+        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-petrol/30 bg-[linear-gradient(140deg,rgba(46,127,122,0.12),rgba(11,9,8,0.35)_50%,rgba(124,75,107,0.1))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,246,228,0.08)] lg:shrink-0">
+          <div className="twill pointer-events-none absolute inset-0 opacity-70" />
           {[
-            ["Sales", compactNumber(stats.sales)],
-            ["Volume", formatUct(stats.volume)],
-            ["Live listings", compactNumber(stats.activeListings)],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-[76px]">
-              <p className="editorial-number text-xl text-foreground">{value}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+            ["Sales", compactNumber(stats.sales), "bg-primary"],
+            ["Volume", formatUct(stats.volume), "bg-petrol-light"],
+            ["Live listings", compactNumber(stats.activeListings), "bg-plum-light"],
+          ].map(([label, value, tone]) => (
+            <div key={label} className="relative min-w-[76px]">
+              <p className="flex items-center gap-2">
+                <span className={`h-1.5 w-1.5 rounded-full ${tone}`} />
+                <span className="editorial-number text-[1.65rem] leading-none text-foreground">{value}</span>
+              </p>
+              <p className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>

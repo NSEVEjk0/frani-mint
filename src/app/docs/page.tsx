@@ -43,7 +43,11 @@ function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-border/60 pt-12">
-      <p className="eyebrow mb-3">{eyebrow}</p>
+      <p className="mb-3 inline-flex items-center gap-2.5">
+        <span className="h-px w-7 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+        <span className="h-1 w-1 rotate-45 bg-primary/90" />
+        <span className="eyebrow">{eyebrow}</span>
+      </p>
       <h2 className="display text-[2rem] leading-tight text-foreground sm:text-[2.5rem]">{title}</h2>
       <div className="mt-5 space-y-5 text-[15px] leading-[1.85] text-muted-foreground">{children}</div>
     </section>
@@ -54,10 +58,15 @@ export default function DocsPage() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-12 max-w-3xl">
-        <p className="eyebrow mb-4">Documentation</p>
+        <p className="mb-4 inline-flex items-center gap-2.5">
+          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+          <span className="h-1 w-1 rotate-45 bg-primary/90" />
+          <span className="eyebrow">Documentation</span>
+        </p>
         <h1 className="display text-[2.7rem] leading-[1.02] text-foreground sm:text-[4rem]">
           A marketplace you can
-          <br className="hidden sm:block" /> read all the way through.
+          <br className="hidden sm:block" />{" "}
+          <span className="display-italic text-foil text-[1.08em] leading-[0.9]">read all the way through</span>.
         </h1>
         <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           This guide explains how Frani Mint works in practice: how wallets and signatures protect your account, how

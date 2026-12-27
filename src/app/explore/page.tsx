@@ -96,26 +96,35 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
-          <p className="eyebrow mb-4">Explore the marketplace</p>
+          <p className="mb-4 inline-flex items-center gap-2.5">
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-1 w-1 rotate-45 bg-primary/90" />
+            <span className="eyebrow">Explore the marketplace</span>
+          </p>
           <h1 className="display text-[2.6rem] leading-[1.03] text-foreground sm:text-[3.4rem]">
             Explore a marketplace where
-            <br className="hidden sm:block" /> every work carries its own record.
+            <br className="hidden sm:block" /> every work{" "}
+            <span className="display-italic text-foil text-[1.08em] leading-[0.9]">carries its own record</span>.
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Discover single editions, generative series, moving image, and audio from creators across Unicity. Filter
             by collection, medium, and price, or step into a live auction and place a bid backed by your wallet.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-4 rounded-2xl border border-border/70 bg-card/45 px-6 py-5 lg:shrink-0">
+        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-primary/20 bg-[linear-gradient(140deg,rgba(213,193,154,0.09),rgba(124,75,107,0.09)_48%,rgba(46,127,122,0.09))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,246,228,0.08)] lg:shrink-0">
+          <div className="twill pointer-events-none absolute inset-0 opacity-70" />
           {[
-            ["Works", compactNumber(stats.works)],
-            ["For sale", compactNumber(stats.activeListings)],
-            ["Auctions", compactNumber(stats.liveAuctions)],
-            ["Sales", compactNumber(stats.sales)],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-[64px]">
-              <p className="editorial-number text-2xl text-foreground">{value}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+            ["Works", compactNumber(stats.works), "bg-primary"],
+            ["For sale", compactNumber(stats.activeListings), "bg-petrol-light"],
+            ["Auctions", compactNumber(stats.liveAuctions), "bg-ember-light"],
+            ["Sales", compactNumber(stats.sales), "bg-plum-light"],
+          ].map(([label, value, tone]) => (
+            <div key={label} className="relative min-w-[64px]">
+              <p className="flex items-center gap-2">
+                <span className={`h-1.5 w-1.5 rounded-full ${tone}`} />
+                <span className="editorial-number text-[1.85rem] leading-none text-foreground">{value}</span>
+              </p>
+              <p className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>

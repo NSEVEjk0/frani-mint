@@ -524,10 +524,15 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
       <div className="mb-8 flex flex-col gap-4 border-b border-border/60 pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="eyebrow mb-3">Create</p>
+          <p className="mb-3 inline-flex items-center gap-2.5">
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-1 w-1 rotate-45 bg-primary/90" />
+            <span className="eyebrow">Create</span>
+          </p>
           <h1 className="display text-[2.6rem] leading-[1.02] text-foreground sm:text-[3.5rem]">
             Publish a work with a
-            <br className="hidden sm:block" /> record built in.
+            <br className="hidden sm:block" />{" "}
+            <span className="display-italic text-foil text-[1.08em] leading-[0.9]">record built in</span>.
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
             Choose a collection, prepare the artwork, describe the piece, and sign a manifest with your wallet. Frani

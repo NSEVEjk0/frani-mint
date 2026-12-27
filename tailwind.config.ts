@@ -51,6 +51,21 @@ const config: Config = {
           light: "#efe2c8",
           deep: "#a68b5f",
         },
+        petrol: {
+          DEFAULT: "#2e7f7a",
+          light: "#74c4bd",
+          deep: "#123c3b",
+        },
+        plum: {
+          DEFAULT: "#7c4b6b",
+          light: "#c59ab8",
+          deep: "#2d1a29",
+        },
+        ember: {
+          DEFAULT: "#b8736a",
+          light: "#e5b0a2",
+          deep: "#3a1f1b",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -62,6 +77,7 @@ const config: Config = {
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
+        accent: ["var(--font-accent)", "Georgia", "serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       fontSize: {
@@ -110,6 +126,8 @@ const config: Config = {
         float: "float 7s ease-in-out infinite",
       },
       backgroundImage: {
+        "aurora-wash":
+          "radial-gradient(ellipse at 18% 8%, rgba(213,193,154,0.16), transparent 46%), radial-gradient(ellipse at 82% 18%, rgba(184,115,106,0.13), transparent 48%), radial-gradient(ellipse at 52% 94%, rgba(46,127,122,0.14), transparent 52%)",
         "fine-grid":
           "linear-gradient(to right, hsl(var(--border) / 0.35) 1px, transparent 1px), linear-gradient(to bottom, hsl(var(--border) / 0.35) 1px, transparent 1px)",
       },

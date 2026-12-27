@@ -1,15 +1,16 @@
 # Design system
 
-Frani Mint is designed as a quiet, contemporary gallery rather than a noisy crypto dashboard. The interface exists to give artwork, creator identity, and provenance room to breathe. This document records the visual language, typography, color, components, and accessibility rules used across the product.
+Frani Mint is designed as a nocturnal gallery rather than a noisy crypto dashboard: a warm ink room lit by champagne, with slow aurora washes of petrol, plum, and ember, archival grain, woven texture, and high-contrast editorial type. The interface exists to give artwork, creator identity, and provenance room to breathe. This document records the visual language, typography, color, texture, components, and accessibility rules used across the product.
 
 ## 1. Principles
 
 1. **The artwork leads.** Every page is composed around the work, with generous whitespace, a near-black canvas, and restrained chrome. Interface elements recede until needed.
 2. **Editorial, not transactional.** Display serif headlines, numbered sections, full-sentence descriptions, and fine hairlines give the product the cadence of a printed catalogue while keeping trading actions close at hand.
-3. **One warm light.** Champagne is the single accent. It marks primary actions, verified seals, live indicators, prices, and focus rings. Nothing else competes.
-4. **Trust is visible.** Signature checks, registry records, royalty terms, and full payment breakdowns are shown in plain language. The product never asks users to believe a badge; it links to the evidence.
-5. **Full descriptions.** Product copy, transactional explanations, and documentation are written as complete thoughts. Micro-labels are short only where the meaning is unambiguous.
-6. **Motion with restraint.** Motion clarifies hierarchy and confirms state changes. It never delays reading or blocks interaction, and it respects reduced-motion preferences.
+3. **One warm light, with jewel depth.** Champagne leads every primary action, seal, and focus state. Petrol, plum, and ember support it as low-intensity aurora light, hairline gradients, and artwork-derived card accents, so color feels alive without competing with the art.
+4. **Texture with restraint.** Archival grain, a fine twill weave, architectural bay lines, and gilded hairline frames give the surface a printed-catalogue material quality. Texture stays below the threshold of legibility.
+5. **Trust is visible.** Signature checks, registry records, royalty terms, and full payment breakdowns are shown in plain language. The product never asks users to believe a badge; it links to the evidence.
+6. **Full descriptions.** Product copy, transactional explanations, and documentation are written as complete thoughts. Micro-labels are short only where the meaning is unambiguous.
+7. **Motion with restraint.** Motion clarifies hierarchy and confirms state changes. It never delays reading or blocks interaction, and it respects reduced-motion preferences.
 
 ## 2. Color
 
@@ -28,20 +29,31 @@ All colors are defined as HSL tokens in `src/app/globals.css` and exposed to Tai
 | `--warning` | `38 70% 58%` | `#e0a64b` | Reserve not met, expiry notes. |
 | `--destructive` | `0 58% 49%` | `#c63a3a` | Errors, destructive confirms. |
 
-Additional accents: ember, tide, moss, dusk, and monochrome palettes are used inside generative artwork only. The interface itself stays warm ink and champagne.
+Supporting accents are defined in `tailwind.config.ts` and used for depth, state, and artwork-derived highlights:
+
+| Token | Main hex | Light hex | Deep hex | Use |
+| --- | --- | --- | --- | --- |
+| `petrol` | `#2e7f7a` | `#74c4bd` | `#123c3b` | Aurora washes, verification and provenance details, Tide-derived cards. |
+| `plum` | `#7c4b6b` | `#c59ab8` | `#2d1a29` | Aurora washes, campaign surfaces, Dusk-derived cards. |
+| `ember` | `#b8736a` | `#e5b0a2` | `#3a1f1b` | Live auction states, Ember-derived cards, warm hairlines. |
+
+Generative palettes (Champagne, Ember, Tide, Moss, Dusk, Monochrome) feed a palette-accent map in `src/lib/shared/generative.ts`. Work, collection, and creator cards expose their accent as `--card-accent` and `--card-accent-2`, driving hover borders, glow shadows, badge tints, collection dots, and top hairline sweeps. Beyond this, the interface remains warm ink and champagne.
 
 ## 3. Typography
 
 | Family | Source | Role |
 | --- | --- | --- |
-| **Fraunces** | Google Fonts, variable weights 300–600, italic available | Display headlines, work titles, collection names, editorial statements, large numerals. |
+| **Fraunces** | Google Fonts, variable weights 300–600, italic available | Display headlines, work titles, collection names, editorial statements. |
+| **Instrument Serif** | Google Fonts, 400 normal and italic (`--font-accent`) | Italic emphasis inside headlines, large editorial statistics, and high-contrast accent phrases. |
 | **Inter** | Google Fonts, variable | Body copy, labels, buttons, navigation, forms. |
 | **JetBrains Mono** | Google Fonts, weights 400–500 | Prices, addresses, hashes, token IDs, code, countdowns, compact metrics. |
 
 Rules:
 
-- Display: `font-weight: 400`, tight tracking (`-0.018em`), line-height `1.04`. Italics carry emphasis inside display statements.
-- Eyebrows: 11 px, uppercase, `0.22em` letter-spacing, muted color.
+- Display: Fraunces `font-weight: 400`, tight tracking (`-0.018em`), line-height `1.04`.
+- Accent italic: `.display-italic` uses Instrument Serif italic at roughly `1.08em`, often paired with the champagne-to-petrol `.text-foil` gradient. It marks one emphasis phrase per headline so the voice stays editorial rather than decorative.
+- Eyebrows: 11 px, uppercase, `0.22em` letter-spacing, muted color, often introduced by a short champagne-to-petrol gradient rule and a rotated diamond marker.
+- Editorial numbers: `.editorial-number` sets Instrument Serif with lining tabular numerals for homepage metrics, stat panels, and collection statistics.
 - Body copy: 15–17 px, line-height 1.7–1.85, muted color for supporting text.
 - Monospace is reserved for values that should not be mistaken for prose.
 - Numerals in editorial statistics use `font-variant-numeric: lining-nums tabular-nums`.
@@ -51,29 +63,33 @@ Rules:
 - Maximum content width: 1280 px (`max-w-7xl`) with 20 px mobile gutters and 32 px desktop gutters.
 - Page vertical rhythm: 40–56 px top padding for interior pages; 80–112 px between major home sections.
 - Radii: pills for buttons and chips; 12 px fields; 16–24 px cards; 28–32 px hero and modal surfaces.
-- Borders: 1 px warm hairlines at 16–60% opacity. Shadows are soft, deep, and directional; no neon glows.
-- The sticky header is 68 px tall and uses a dark translucent glass surface with a hairline bottom border.
-- Cards use a shared `.surface` treatment with a subtle inner top highlight. Hover lifts by 4 px and warms the border toward champagne.
+- Borders: 1 px warm hairlines at 16–60% opacity. Shadows are soft, deep, and directional; colour glows are always low-opacity and derived from artwork or jewel accents.
+- The sticky header is 68 px tall and uses a dark glass surface (90% ink, 24 px blur) with a gradient hairline bottom edge. The announcement bar above it fades from plum ink to petrol ink.
+- Cards use a shared `.surface` treatment: a directional ink gradient, a fine top highlight, and a soft drop shadow. Hover lifts by 4 px, warms the border toward the card's artwork accent, and draws a hairline sweep across the top.
+- `.surface-elevated` adds a deeper shadow with a faint ember tint for hero artwork, certificates, and the closing call to action.
+- `.gilded-frame` paints a one-pixel champagne-to-petrol-to-ember gradient border using a masked pseudo-element. `.crop-marks` places print-registration corners outside featured frames; `.crop-marks-inset` places them inside clipped, rounded panels.
+- Texture layers: an SVG fractal-noise grain at roughly 5.5% opacity, a 45-degree twill weave on featured bands, six architectural bay lines masked toward the top, and a soft radial vignette.
 
 ## 5. Components
 
 ### Identity
 
 - **Brand mark:** a faceted gemstone drawn as a seal. It works at 16 px favicon size and 150 px decorative scale.
+- **Aperture ornament:** a slow-rotating optical seal of concentric rings, 48 calibration ticks, and six interlocking blades. It appears behind the hero artwork, in the certificate panel, behind the closing call to action, and in the footer. Motion stops under reduced-motion preferences.
 - **Wordmark:** "FRANI" in Fraunces with 0.055em tracking, followed by "MINT" in small uppercase Inter with wide tracking.
 - **Verified seal:** a scalloped badge with a check, used sparingly for curated collections and verified studios.
 - **Avatars:** image or deterministic gradient initials derived from the account key. Rounded for people, rounded-square for collections.
 
 ### Cards
 
-- **Work card:** square artwork with hover zoom, sale type badge, edition badge, favourite control, collection line, title, creator, optional description, and price block with countdown and offer summary. An optional footer supports studio actions.
-- **Collection card:** wide generative or uploaded cover, rounded-square mark inside the cover, name and verification, creator and category, two-line description, and floor/volume/works statistics. Optional footer for studio management.
-- **Creator card:** avatar, name, handle, works, volume, and followers.
+- **Work card:** square artwork with hover zoom, a light-sweep sheen, palette-reactive glow and badge tint, sale type badge, edition badge, favourite control, collection line with accent dot, title, creator, optional description, and price block with countdown and offer summary. An optional footer supports studio actions.
+- **Collection card:** wide generative or uploaded cover, palette-reactive cover glow and avatar ring, rounded-square mark inside the cover, name and verification, creator and category with accent dot, two-line description, and floor/volume/works statistics. Optional footer for studio management.
+- **Creator card:** avatar with accent ring, name, handle, works, volume, and followers; a palette-derived glow warms the card on hover.
 
 ### Actions
 
-- Primary champagne pill button for the main action on a screen.
-- Outline pill for secondary actions.
+- Primary metallic champagne pill button: a four-stop champagne gradient with an inset top highlight, a lower inner shadow, and a warm outer glow. It is used for the main action on a screen.
+- Outline pill with a champagne-tinted hairline, translucent ink fill, and a soft champagne shadow on hover for secondary actions.
 - Ghost for tertiary and destructive-adjacent actions.
 - Circular icon buttons for favourites, search, notifications, share, and menu triggers.
 - Loading states preserve button width and replace icons with a spinner.
@@ -116,8 +132,9 @@ Implementation rules:
 ## 7. Motion
 
 - Entrance animations: `fade-up` 650 ms with a gentle ease; staggered across grids in 70 ms increments.
-- Card hover: 420 ms lift and border warm; artwork scales 3.5% over 700 ms.
-- Ambient background: a faint champagne wash and grain, static by default.
+- Card hover: 460 ms lift, artwork-derived border and shadow, top hairline fade-in; artwork scales 3.5% over 700 ms and a soft sheen crosses the media shell over 1.15 s.
+- Ambient background: slow aurora drifts of champagne, petrol, plum, and ember (26–42 s, alternating), fixed behind the page with grain, twill, bay lines, and vignette. The aperture ornament rotates over 90 s.
+- Header and announcement surfaces stay static; only low-contrast light and ornament move.
 - Countdowns and activity times update without layout shift.
 - `prefers-reduced-motion: reduce` collapses all animations and transitions to near-zero and disables smooth scrolling.
 

@@ -42,10 +42,15 @@ export default async function AuctionsPage() {
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
-          <p className="eyebrow mb-4">Live auctions</p>
+          <p className="mb-4 inline-flex items-center gap-2.5">
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-1 w-1 rotate-45 bg-ember-light/90" />
+            <span className="eyebrow">Live auctions</span>
+          </p>
           <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
             Bid on timed auctions that
-            <br className="hidden sm:block" /> settle honestly on Unicity.
+            <br className="hidden sm:block" />{" "}
+            <span className="display-italic text-foil text-[1.08em] leading-[0.9]">settle honestly</span> on Unicity.
           </h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
             Timed auctions give scarce work room to find its price. Place a bid with your Unicity wallet, watch rivals
@@ -53,15 +58,19 @@ export default async function AuctionsPage() {
             the auction by five minutes, so the work is never won by a refresh.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-8 gap-y-4 rounded-2xl border border-border/70 bg-card/45 px-6 py-5 lg:shrink-0">
+        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-ember/25 bg-[linear-gradient(140deg,rgba(184,115,106,0.12),rgba(11,9,8,0.35)_50%,rgba(213,193,154,0.08))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,246,228,0.08)] lg:shrink-0">
+          <div className="twill pointer-events-none absolute inset-0 opacity-70" />
           {[
-            ["Live lots", String(stats.liveAuctions)],
-            ["Works total", String(stats.works)],
-            ["Largest bid", leadingBid.value ? formatUct(leadingBid.value) : "—"],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-[74px]">
-              <p className="editorial-number text-2xl text-foreground">{value}</p>
-              <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+            ["Live lots", String(stats.liveAuctions), "bg-ember-light"],
+            ["Works total", String(stats.works), "bg-primary"],
+            ["Largest bid", leadingBid.value ? formatUct(leadingBid.value) : "—", "bg-petrol-light"],
+          ].map(([label, value, tone]) => (
+            <div key={label} className="relative min-w-[74px]">
+              <p className="flex items-center gap-2">
+                <span className={`h-1.5 w-1.5 rounded-full ${tone}`} />
+                <span className="editorial-number text-[1.85rem] leading-none text-foreground">{value}</span>
+              </p>
+              <p className="mt-1.5 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>
@@ -86,8 +95,8 @@ export default async function AuctionsPage() {
               <NftCard key={nft.id} nft={nft} priority={index < 4} compact={auctions.length > 9} />
             ))}
             {auctions.length < 3 ? (
-              <div className="surface relative flex flex-col justify-between overflow-hidden p-6">
-                <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
+              <div className="surface gilded-frame relative flex flex-col justify-between overflow-hidden p-6">
+                <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-ember/20 blur-3xl" />
                 <div>
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/25 bg-primary/[0.08] text-primary">
                     <Gavel className="h-4 w-4" />
@@ -111,7 +120,7 @@ export default async function AuctionsPage() {
             ) : null}
           </div>
 
-          <div className="mt-16 grid gap-5 rounded-3xl border border-border/70 bg-card/40 p-6 sm:p-8 lg:grid-cols-3">
+          <div className="surface relative mt-16 grid gap-5 overflow-hidden p-6 sm:p-8 lg:grid-cols-3">
             {[
               {
                 icon: Timer,

@@ -17,6 +17,7 @@ import { VerifiedSeal } from "@/components/verified-seal";
 import { CollectionActions } from "@/components/collection-actions";
 import { ActivityFeed } from "@/components/activity-feed";
 import { GenerativeArt } from "@/components/generative-art";
+import { ApertureOrnament } from "@/components/aperture-ornament";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { getCollectionDetail } from "@/lib/server/collections";
@@ -155,6 +156,11 @@ export default async function CollectionPage({ params, searchParams }: { params:
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/35 to-background/20" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_78%_10%,rgba(213,193,154,0.16),transparent_46%),radial-gradient(ellipse_at_10%_80%,rgba(124,75,107,0.22),transparent_48%)]" />
+        <div className="twill pointer-events-none absolute inset-0 opacity-70" />
+        <div className="pointer-events-none absolute -right-16 top-1/2 hidden -translate-y-1/2 text-primary/20 sm:block">
+          <ApertureOrnament size={360} />
+        </div>
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-background to-transparent" />
       </div>
 
@@ -171,7 +177,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
                 seed={collection.id}
                 size={112}
                 shape="rounded"
-                className="rounded-3xl border-2 border-card shadow-2xl"
+                className="rounded-3xl border-2 border-primary/35 shadow-2xl ring-4 ring-black/30"
               />
               <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -211,17 +217,19 @@ export default async function CollectionPage({ params, searchParams }: { params:
             </p>
           ) : null}
 
-          <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border/70 bg-border/60 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-primary/20 bg-primary/15 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { label: "Floor price", value: collection.stats.floorPrice ? formatUct(collection.stats.floorPrice) : "—" },
-              { label: "Total volume", value: formatUct(collection.stats.volume) },
-              { label: "Works", value: String(collection.stats.items) },
-              { label: "Owners", value: String(collection.stats.owners) },
-              { label: "Listed", value: String(collection.stats.listed) },
-              { label: "Best offer", value: collection.stats.bestOffer ? formatUct(collection.stats.bestOffer) : "—" },
+              { label: "Floor price", value: collection.stats.floorPrice ? formatUct(collection.stats.floorPrice) : "—", tone: "bg-primary" },
+              { label: "Total volume", value: formatUct(collection.stats.volume), tone: "bg-petrol-light" },
+              { label: "Works", value: String(collection.stats.items), tone: "bg-ember-light" },
+              { label: "Owners", value: String(collection.stats.owners), tone: "bg-plum-light" },
+              { label: "Listed", value: String(collection.stats.listed), tone: "bg-primary" },
+              { label: "Best offer", value: collection.stats.bestOffer ? formatUct(collection.stats.bestOffer) : "—", tone: "bg-petrol-light" },
             ].map((stat) => (
-              <div key={stat.label} className="bg-card/90 px-5 py-4">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">{stat.label}</p>
+              <div key={stat.label} className="relative bg-[linear-gradient(165deg,#12100e,#0b0a08)] px-5 py-4">
+                <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  <span className={`h-1 w-1 rounded-full ${stat.tone}`} /> {stat.label}
+                </p>
                 <p className="mt-1.5 font-mono text-[15px] text-foreground">{stat.value}</p>
               </div>
             ))}

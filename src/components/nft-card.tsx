@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowUpRight, Heart, Timer } from "lucide-react";
 import { toast } from "sonner";
 import type { NftCardData } from "@/lib/shared/types";
 import { formatUct } from "@/lib/shared/money";
 import { shortAddress } from "@/lib/shared/format";
+import { paletteAccent } from "@/lib/shared/generative";
 import { apiFetch } from "@/lib/client/api";
 import { FAVORITES_EVENT, isLocallyFavorite, toggleLocalFavorite } from "@/lib/client/favorites";
 import { useWallet } from "@/components/providers/wallet-provider";
@@ -113,22 +114,40 @@ export function NftCard({
   const isAuction = listing?.saleType === "auction" && listing.status === "active";
   const editionLabel = nft.editionSize > 1 ? `${nft.editionNumber} / ${nft.editionSize}` : "1 / 1";
   const href = `/asset/${nft.id}`;
+  const accent = paletteAccent(nft.artPalette);
+  const accentStyle = {
+    "--card-accent": accent.accent,
+    "--card-accent-2": accent.accent2,
+  } as CSSProperties;
 
   return (
-    <article className={cn("group surface card-lift relative flex flex-col overflow-hidden", className)}>
+    <article
+      style={accentStyle}
+      className={cn("group surface card-lift work-card relative flex flex-col overflow-hidden", className)}
+    >
       <Link href={href} className="relative block rounded-2xl" aria-label={`View ${nft.name}`}>
         <div className={cn("media-shell relative aspect-square w-full overflow-hidden", compact && "aspect-[4/3]")}>
           <div className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.035]">
             <NftMedia nft={nft} priority={priority} />
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10 opacity-70 transition-opacity duration-500 group-hover:opacity-95" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10 opacity-75 transition-opacity duration-500 group-hover:opacity-95" />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-0 mix-blend-screen transition-opacity duration-700 group-hover:opacity-100"
+            style={{
+              background:
+                "radial-gradient(90% 70% at 18% 100%, rgb(var(--card-accent) / 0.34), transparent 68%)",
+            }}
+          />
           <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
             {isAuction ? (
-              <Badge variant="live" className="glass-strong gap-1.5 border-primary/30 px-2.5 text-[10px] uppercase tracking-[0.14em]">
-                <span className="status-dot animate-pulse-soft" /> Live auction
+              <Badge variant="live" className="glass-strong gap-1.5 border-ember/40 bg-ember-deep/40 px-2.5 text-[10px] uppercase tracking-[0.14em] text-ember-light">
+                <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-ember-light shadow-[0_0_0_3px_rgba(229,176,162,0.18)]" /> Live auction
               </Badge>
             ) : listing?.status === "active" ? (
-              <Badge variant="secondary" className="glass-strong border-border/70 text-[10px] uppercase tracking-[0.14em]">
+              <Badge
+                variant="secondary"
+                className="glass-strong border-[rgb(var(--card-accent)/0.45)] bg-black/40 text-[10px] uppercase tracking-[0.14em] text-[rgb(var(--card-accent))]"
+              >
                 Buy now
               </Badge>
             ) : null}
@@ -139,8 +158,8 @@ export function NftCard({
             ) : null}
           </div>
           <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between opacity-0 transition-all duration-300 group-hover:opacity-100">
-            <span className="glass-strong inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium text-foreground">
-              Open work <ArrowUpRight className="h-3 w-3" />
+            <span className="glass-strong inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-medium text-foreground shadow-lg">
+              Open work <ArrowUpRight className="h-3 w-3 text-[rgb(var(--card-accent))]" />
             </span>
           </div>
         </div>
@@ -165,8 +184,13 @@ export function NftCard({
         <div className="flex items-center justify-between gap-2">
           <Link
             href={`/collections/${nft.collectionSlug}`}
-            className="inline-flex min-w-0 items-center gap-1 truncate text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-primary"
+            className="inline-flex min-w-0 items-center gap-1.5 truncate text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
           >
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full shadow-[0_0_8px_rgb(var(--card-accent)/0.8)]"
+              style={{ background: "rgb(var(--card-accent))" }}
+            />
             <span className="truncate">{nft.collectionName}</span>
             {nft.collectionVerified ? <VerifiedSeal size={13} /> : null}
           </Link>
@@ -175,7 +199,7 @@ export function NftCard({
 
         <Link href={href} className="mt-1.5 block">
           <h3 className={cn(
-            "display leading-tight text-foreground transition-colors group-hover:text-primary",
+            "display leading-tight text-foreground transition-colors",
             compact ? "line-clamp-1 text-[1.3rem]" : "line-clamp-2 text-[1.35rem]"
           )}>
             {nft.name}
@@ -197,7 +221,7 @@ export function NftCard({
             {nft.creatorVerified ? <VerifiedSeal size={12} /> : null}
           </Link>
           {!compact && nft.offersCount ? (
-            <span className="ml-auto shrink-0 text-[11px] text-amber-200/85">
+            <span className="ml-auto shrink-0 text-[11px] text-[rgb(var(--card-accent))]/85">
               {nft.offersCount} offer{nft.offersCount === 1 ? "" : "s"}
             </span>
           ) : null}
@@ -214,7 +238,7 @@ export function NftCard({
             <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
               {price.label}
             </p>
-            <p className={cn("mt-0.5 font-mono text-[15px] font-medium", listing || nft.lastSalePrice ? "text-foreground" : "text-muted-foreground")}>
+            <p className={cn("mt-0.5 font-mono text-[15px] font-medium transition-colors group-hover:text-[rgb(var(--card-accent))]", listing || nft.lastSalePrice ? "text-foreground" : "text-muted-foreground")}>
               {price.value}
             </p>
           </div>
@@ -225,7 +249,7 @@ export function NftCard({
               </span>
             )}
             {!compact && nft.highestOffer ? (
-              <span className="text-[11px] text-amber-200/80">
+              <span className="text-[11px] text-[rgb(var(--card-accent))]/80">
                 Best offer {formatUct(nft.highestOffer)}
               </span>
             ) : null}

@@ -55,10 +55,15 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-12 max-w-3xl">
-        <p className="eyebrow mb-4">Collections</p>
+        <p className="mb-4 inline-flex items-center gap-2.5">
+          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+          <span className="h-1 w-1 rotate-45 bg-primary/90" />
+          <span className="eyebrow">Collections</span>
+        </p>
         <h1 className="display text-[2.6rem] leading-[1.03] text-foreground sm:text-[3.6rem]">
           Explore collections that keep
-          <br className="hidden sm:block" /> a body of work together.
+          <br className="hidden sm:block" />{" "}
+          <span className="display-italic text-foil text-[1.08em] leading-[0.9]">a body of work together</span>.
         </h1>
         <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           A Frani Mint collection gathers related works under one creator, one dedication, and one set of royalty
@@ -129,7 +134,8 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
         <section className="mt-24 border-t border-border/60 pt-16">
           <SectionHeading
             eyebrow="The people behind the work"
-            title="Studios building on Unicity."
+            title="Studios building"
+            accent="on Unicity."
             description="Every collection begins with a person and a practice. Meet the creators publishing on Frani Mint and follow the ones whose work you want to see first."
             action={{ href: "/creators", label: "View all creators" }}
           />

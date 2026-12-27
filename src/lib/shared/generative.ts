@@ -40,6 +40,20 @@ export function isGenerativePalette(value: string): value is GenerativePaletteId
   return GENERATIVE_PALETTES.some((palette) => palette.id === value);
 }
 
+/** RGB triplets used for palette-reactive card glow and accent details. */
+export const PALETTE_ACCENTS: Record<string, { accent: string; accent2: string }> = {
+  champagne: { accent: "224 203 164", accent2: "184 147 92" },
+  ember: { accent: "238 162 122", accent2: "184 92 74" },
+  tide: { accent: "116 196 189", accent2: "60 132 142" },
+  moss: { accent: "172 188 128", accent2: "104 128 88" },
+  dusk: { accent: "196 164 224", accent2: "140 108 184" },
+  mono: { accent: "218 211 198", accent2: "150 144 132" },
+};
+
+export function paletteAccent(id?: string | null): { accent: string; accent2: string } {
+  return PALETTE_ACCENTS[id ?? ""] ?? PALETTE_ACCENTS.champagne;
+}
+
 export function paletteColors(id: string): readonly string[] {
   return (GENERATIVE_PALETTES.find((p) => p.id === id) ?? GENERATIVE_PALETTES[0]).colors;
 }

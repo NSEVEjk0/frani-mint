@@ -181,18 +181,24 @@ export function Header() {
 
   return (
     <>
-      <div className="hidden border-b border-border/50 bg-[#0d0c0a] sm:block">
-        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between px-5 text-[11px] tracking-[0.02em] text-muted-foreground sm:px-8">
-          <p>
-            Live on Unicity testnet2. Every sale settles in UCT and carries a signed provenance record.
+      <div className="hidden border-b border-border/40 bg-[linear-gradient(90deg,#171019_0%,#0d0c0a_30%,#0d0c0a_68%,#0b1717_100%)] sm:block">
+        <div className="mx-auto flex h-8 max-w-7xl items-center justify-between gap-4 px-5 text-[11px] tracking-[0.02em] text-muted-foreground sm:px-8">
+          <p className="flex min-w-0 items-center gap-2.5 truncate">
+            <span className="status-dot shrink-0" />
+            <span className="truncate">
+              Live on Unicity testnet2. Every sale settles in UCT and carries a signed provenance record.
+            </span>
           </p>
-          <Link href="/docs#provenance" className="text-primary/90 transition-colors hover:text-foreground">
+          <Link
+            href="/docs#provenance"
+            className="shrink-0 bg-gradient-to-r from-primary via-[#ecd0bd] to-petrol-light bg-clip-text font-medium text-transparent transition-opacity hover:opacity-80"
+          >
             How provenance works
           </Link>
         </div>
       </div>
 
-      <header className="glass sticky top-0 z-40 border-b border-border/60">
+      <header className="glass sticky top-0 z-40 border-b border-border/40 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-primary/35 after:to-transparent after:content-['']">
         <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
           <div className="flex items-center gap-8">
             <Link href="/" className="shrink-0 rounded-lg" aria-label="Frani Mint home">
@@ -208,7 +214,7 @@ export function Header() {
                     className={cn(
                       "rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-colors",
                       active
-                        ? "bg-primary/[0.1] text-primary"
+                        ? "bg-[linear-gradient(180deg,hsl(var(--primary)/0.16),hsl(var(--primary)/0.05))] text-primary shadow-[inset_0_1px_0_rgba(255,246,228,0.09),0_8px_22px_-14px_hsl(var(--primary)/0.6)]"
                         : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                     )}
                   >
@@ -223,10 +229,10 @@ export function Header() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-9 items-center gap-2 rounded-full border border-border/70 bg-background/40 px-3.5 text-xs text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground md:inline-flex"
+              className="hidden h-9 items-center gap-2 rounded-full border border-primary/15 bg-background/45 px-3.5 text-xs text-muted-foreground shadow-[inset_0_1px_0_rgba(255,246,228,0.04)] transition-colors hover:border-primary/40 hover:bg-primary/[0.05] hover:text-foreground md:inline-flex"
               aria-label="Search works, collections, and creators"
             >
-              <Search className="h-3.5 w-3.5" />
+              <Search className="h-3.5 w-3.5 text-primary/80" />
               <span>Search</span>
               <span className="kbd ml-1">⌘K</span>
             </button>
@@ -518,7 +524,7 @@ export function Header() {
       />
 
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
-        <DialogContent className="left-auto right-0 top-0 h-full max-h-none w-[88vw] max-w-sm translate-x-0 translate-y-0 rounded-none rounded-l-3xl border-y-0 border-r-0 p-6">
+        <DialogContent className="left-auto right-0 top-0 h-full max-h-none w-[88vw] max-w-sm translate-x-0 translate-y-0 rounded-none rounded-l-3xl border-y-0 border-r-0 bg-[linear-gradient(180deg,#100d0c,#090807)] p-6">
           <DialogHeader>
             <DialogTitle className="sr-only">Navigation</DialogTitle>
             <DialogDescription className="sr-only">Browse Frani Mint destinations.</DialogDescription>
@@ -533,7 +539,7 @@ export function Header() {
                 className={cn(
                   "display rounded-2xl px-4 py-3 text-2xl transition-colors",
                   pathname === item.href || pathname.startsWith(`${item.href}/`)
-                    ? "bg-primary/10 text-primary"
+                    ? "bg-[linear-gradient(90deg,hsl(var(--primary)/0.16),transparent)] text-primary"
                     : "text-foreground hover:bg-accent"
                 )}
               >

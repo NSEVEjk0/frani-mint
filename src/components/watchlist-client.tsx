@@ -48,10 +48,15 @@ export function WatchlistClient() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 max-w-2xl">
-        <p className="eyebrow mb-4">Saved works</p>
+        <p className="mb-4 inline-flex items-center gap-2.5">
+          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+          <span className="h-1 w-1 rotate-45 bg-primary/90" />
+          <span className="eyebrow">Saved works</span>
+        </p>
         <h1 className="display text-[2.7rem] leading-[1.02] text-foreground sm:text-[3.8rem]">
           Keep the pieces
-          <br className="hidden sm:block" /> you want to return to.
+          <br className="hidden sm:block" />{" "}
+          <span className="display-italic text-foil text-[1.08em] leading-[0.9]">you want to return to</span>.
         </h1>
         <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           {serverMode

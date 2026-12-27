@@ -15,7 +15,7 @@ const badgeVariants = cva(
         warning: "border-warning/25 bg-warning/10 text-[hsl(38_78%_70%)]",
         info: "border-sky-400/25 bg-sky-400/10 text-sky-300",
         muted: "border-border/70 bg-muted text-muted-foreground",
-        live: "border-primary/30 bg-primary/10 text-primary",
+        live: "border-ember/35 bg-[linear-gradient(120deg,rgba(184,115,106,0.28),rgba(213,193,154,0.14))] text-ember-light",
       },
     },
     defaultVariants: {

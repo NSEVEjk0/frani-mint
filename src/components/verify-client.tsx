@@ -144,10 +144,15 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 max-w-3xl">
-        <p className="eyebrow mb-4">Certificate verifier</p>
+        <p className="mb-4 inline-flex items-center gap-2.5">
+          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+          <span className="h-1 w-1 rotate-45 bg-primary/90" />
+          <span className="eyebrow">Certificate verifier</span>
+        </p>
         <h1 className="display text-[2.5rem] leading-[1.04] text-foreground sm:text-[3.5rem]">
           Verify the record behind
-          <br className="hidden sm:block" /> a work before you trust it.
+          <br className="hidden sm:block" /> a work{" "}
+          <span className="display-italic text-foil text-[1.08em] leading-[0.9]">before you trust it</span>.
         </h1>
         <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           Every work on Frani Mint carries a provenance certificate: a JSON document that binds the creator&apos;s manifest, the metadata and media digests, the full ownership chain, and a registry countersignature. Verify an asset ID against the live registry or upload a downloaded certificate to check the registry signature, creator manifest, digests, transfer countersignatures, and live ownership.

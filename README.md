@@ -111,7 +111,7 @@ A detailed walkthrough of the data model, request flows, and state machines is i
 | Layer | Choice |
 | --- | --- |
 | Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript 5 |
-| Styling | Tailwind CSS 3, Radix primitives, Fraunces / Inter / JetBrains Mono |
+| Styling | Tailwind CSS 3, Radix primitives, Fraunces / Instrument Serif / Inter / JetBrains Mono |
 | Data | libSQL via `@libsql/client` (Turso in production, local SQLite in development) |
 | Wallet | `@unicitylabs/sphere-sdk` 0.15, Sphere Connect, secp256k1 message signatures |
 | Validation | Zod |
