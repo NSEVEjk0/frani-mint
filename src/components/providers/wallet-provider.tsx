@@ -180,7 +180,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   }, [refreshBalanceFor]);
 
   const scheduleBalanceRefresh = useCallback((kind: WalletKind) => {
-    for (const delay of [2200, 7000, 15000]) {
+    for (const delay of [2200, 7000, 15000, 30000]) {
       window.setTimeout(() => {
         void refreshBalanceFor(kind);
       }, delay);
@@ -216,7 +216,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
             };
             writeStoredMeta(nextMeta);
             applyWallet({ ...nextMeta, status: "connected", balance: null });
-            void refreshBalanceFor("connect");
+            scheduleBalanceRefresh("connect");
           }
         }
       } else if (session.account) {
@@ -229,7 +229,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [applyWallet, refreshBalanceFor]);
+  }, [applyWallet, refreshBalanceFor, scheduleBalanceRefresh]);
 
   const openConnect = useCallback((intent: ConnectIntent = "choose") => {
     const current = walletRef.current;
@@ -257,7 +257,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     writeStoredMeta(meta);
     applyWallet({ ...meta, status: "connected", balance: null });
     const authAccount = await authenticateLocal(meta);
-    void refreshBalanceFor("local");
+    scheduleBalanceRefresh("local");
     return { mnemonic, account: authAccount };
   }, [applyWallet, authenticateLocal, refreshBalanceFor]);
 
@@ -275,7 +275,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     writeStoredMeta(meta);
     applyWallet({ ...meta, status: "connected", balance: null });
     const authAccount = await authenticateLocal(meta);
-    void refreshBalanceFor("local");
+    scheduleBalanceRefresh("local");
     return { account: authAccount };
   }, [applyWallet, authenticateLocal, refreshBalanceFor]);
 
@@ -302,7 +302,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     applyWallet({ ...meta, status: "connected", balance: null });
     try {
       const authAccount = await authenticateConnect(meta);
-      void refreshBalanceFor("connect");
+      scheduleBalanceRefresh("connect");
       return { account: authAccount };
     } catch (error) {
       await disconnectConnect();
@@ -327,7 +327,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     writeStoredMeta(next);
     applyWallet({ ...next, status: "connected", balance: null });
     const authAccount = await authenticateLocal(next);
-    void refreshBalanceFor("local");
+    scheduleBalanceRefresh("local");
     return { account: authAccount };
   }, [applyWallet, authenticateLocal, refreshBalanceFor]);
 
