@@ -70,9 +70,17 @@ Screenshots of the launched marketplace live in [`docs/screenshots`](docs/screen
 | --- | --- |
 | ![Frani Mint home](docs/screenshots/home.png) | ![Explore works](docs/screenshots/explore.png) |
 
-| Work page | Studio |
+| Collection | Work page |
 | --- | --- |
-| ![Work detail and provenance](docs/screenshots/asset.png) | ![Creator studio](docs/screenshots/studio.png) |
+| ![Meridian Studies collection](docs/screenshots/collection.png) | ![Work detail and provenance](docs/screenshots/asset.png) |
+
+| Live auctions | Certificate verifier |
+| --- | --- |
+| ![Live auctions](docs/screenshots/auctions.png) | ![Certificate verifier](docs/screenshots/verify.png) |
+
+![Creator studio](docs/screenshots/studio.png)
+
+*Screenshots captured from the deployed marketplace on Unicity testnet2 after the first settled sale.*
 
 ---
 
