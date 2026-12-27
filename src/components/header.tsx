@@ -181,7 +181,7 @@ export function Header() {
 
   return (
     <>
-      <div className="hidden border-b border-border/40 bg-[linear-gradient(90deg,#171019_0%,#0d0c0a_30%,#0d0c0a_68%,#0b1717_100%)] sm:block">
+      <div className="hidden border-b border-border/50 bg-[linear-gradient(90deg,#f0e2ec_0%,#f7f2e7_30%,#f7f2e7_68%,#e4efec_100%)] sm:block">
         <div className="mx-auto flex h-8 max-w-7xl items-center justify-between gap-4 px-5 text-[11px] tracking-[0.02em] text-muted-foreground sm:px-8">
           <p className="flex min-w-0 items-center gap-2.5 truncate">
             <span className="status-dot shrink-0" />
@@ -189,12 +189,20 @@ export function Header() {
               Live on Unicity testnet2. Every sale settles in UCT and carries a signed provenance record.
             </span>
           </p>
-          <Link
-            href="/docs#provenance"
-            className="shrink-0 bg-gradient-to-r from-primary via-[#ecd0bd] to-petrol-light bg-clip-text font-medium text-transparent transition-opacity hover:opacity-80"
-          >
-            How provenance works
-          </Link>
+          <div className="flex shrink-0 items-center gap-5">
+            <Link
+              href="/agents"
+              className="font-medium text-primary transition-colors hover:text-foreground"
+            >
+              Agent access
+            </Link>
+            <Link
+              href="/docs#provenance"
+              className="bg-gradient-to-r from-primary via-[#9c5448] to-petrol bg-clip-text font-medium text-transparent transition-opacity hover:opacity-80"
+            >
+              How provenance works
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -214,7 +222,7 @@ export function Header() {
                     className={cn(
                       "rounded-full px-3.5 py-2 text-[13.5px] font-medium transition-colors",
                       active
-                        ? "bg-[linear-gradient(180deg,hsl(var(--primary)/0.16),hsl(var(--primary)/0.05))] text-primary shadow-[inset_0_1px_0_rgba(255,246,228,0.09),0_8px_22px_-14px_hsl(var(--primary)/0.6)]"
+                        ? "bg-[linear-gradient(180deg,hsl(var(--primary)/0.16),hsl(var(--primary)/0.06))] text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.65),0_8px_22px_-14px_hsl(var(--primary)/0.5)]"
                         : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
                     )}
                   >
@@ -229,7 +237,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="hidden h-9 items-center gap-2 rounded-full border border-primary/15 bg-background/45 px-3.5 text-xs text-muted-foreground shadow-[inset_0_1px_0_rgba(255,246,228,0.04)] transition-colors hover:border-primary/40 hover:bg-primary/[0.05] hover:text-foreground md:inline-flex"
+              className="hidden h-9 items-center gap-2 rounded-full border border-primary/20 bg-card/60 px-3.5 text-xs text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-colors hover:border-primary/45 hover:bg-primary/[0.06] hover:text-foreground md:inline-flex"
               aria-label="Search works, collections, and creators"
             >
               <Search className="h-3.5 w-3.5 text-primary/80" />
@@ -357,7 +365,7 @@ export function Header() {
                       {wallet?.kind === "local" ? (
                         <span className="text-[10px] uppercase tracking-[0.14em] text-primary/80">Local wallet</span>
                       ) : (
-                        <span className="text-[10px] uppercase tracking-[0.14em] text-sky-300/80">Sphere Connect</span>
+                        <span className="text-[10px] uppercase tracking-[0.14em] text-petrol">Sphere Connect</span>
                       )}
                     </div>
                     <p className="mt-1 font-mono text-lg text-foreground">
@@ -447,7 +455,7 @@ export function Header() {
                   ) : null}
                   <DropdownMenuItem
                     onSelect={() => setDisconnectOpen(true)}
-                    className="cursor-pointer gap-2 rounded-xl text-red-300 focus:text-red-300"
+                    className="cursor-pointer gap-2 rounded-xl text-destructive focus:text-destructive"
                   >
                     <LogOut className="h-3.5 w-3.5" /> Disconnect wallet
                   </DropdownMenuItem>
@@ -524,7 +532,7 @@ export function Header() {
       />
 
       <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
-        <DialogContent className="left-auto right-0 top-0 h-full max-h-none w-[88vw] max-w-sm translate-x-0 translate-y-0 rounded-none rounded-l-3xl border-y-0 border-r-0 bg-[linear-gradient(180deg,#100d0c,#090807)] p-6">
+        <DialogContent className="left-auto right-0 top-0 h-full max-h-none w-[88vw] max-w-sm translate-x-0 translate-y-0 rounded-none rounded-l-3xl border-y-0 border-r-0 bg-[linear-gradient(180deg,#fbf8f2,#f1ebdf)] p-6">
           <DialogHeader>
             <DialogTitle className="sr-only">Navigation</DialogTitle>
             <DialogDescription className="sr-only">Browse Frani Mint destinations.</DialogDescription>
@@ -552,6 +560,13 @@ export function Header() {
               className="display mt-1 rounded-2xl px-4 py-3 text-2xl text-foreground hover:bg-accent"
             >
               Create
+            </Link>
+            <Link
+              href="/agents"
+              onClick={() => setMobileOpen(false)}
+              className="display rounded-2xl px-4 py-3 text-2xl text-foreground hover:bg-accent"
+            >
+              For agents
             </Link>
           </nav>
           <div className="mt-auto space-y-2 border-t border-border/70 pt-5">

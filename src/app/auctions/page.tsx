@@ -43,7 +43,7 @@ export default async function AuctionsPage() {
       <div className="mb-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
           <p className="mb-4 inline-flex items-center gap-2.5">
-            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
             <span className="h-1 w-1 rotate-45 bg-ember-light/90" />
             <span className="eyebrow">Live auctions</span>
           </p>
@@ -58,12 +58,12 @@ export default async function AuctionsPage() {
             the auction by five minutes, so the work is never won by a refresh.
           </p>
         </div>
-        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-ember/25 bg-[linear-gradient(140deg,rgba(184,115,106,0.12),rgba(11,9,8,0.35)_50%,rgba(213,193,154,0.08))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,246,228,0.08)] lg:shrink-0">
+        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-ember/25 bg-[linear-gradient(140deg,rgba(184,115,106,0.16),rgba(255,253,248,0.72)_50%,rgba(213,169,108,0.14))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] lg:shrink-0">
           <div className="twill pointer-events-none absolute inset-0 opacity-70" />
           {[
-            ["Live lots", String(stats.liveAuctions), "bg-ember-light"],
+            ["Live lots", String(stats.liveAuctions), "bg-ember"],
             ["Works total", String(stats.works), "bg-primary"],
-            ["Largest bid", leadingBid.value ? formatUct(leadingBid.value) : "—", "bg-petrol-light"],
+            ["Largest bid", leadingBid.value ? formatUct(leadingBid.value) : "—", "bg-petrol"],
           ].map(([label, value, tone]) => (
             <div key={label} className="relative min-w-[74px]">
               <p className="flex items-center gap-2">

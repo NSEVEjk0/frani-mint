@@ -381,7 +381,7 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
       <div className="flex flex-col gap-6 border-b border-border/60 pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-3 inline-flex items-center gap-2.5">
-            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
             <span className="h-1 w-1 rotate-45 bg-primary/90" />
             <span className="eyebrow">Creator studio</span>
           </p>
@@ -430,9 +430,9 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
       </div>
 
       {locked ? (
-        <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-400/25 bg-amber-400/[0.06] px-4 py-3.5 sm:flex-row sm:items-center">
-          <p className="flex items-start gap-2.5 text-xs leading-relaxed text-amber-100/90">
-            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+        <div className="mt-6 flex flex-col items-start justify-between gap-3 rounded-2xl border border-warning/35 bg-warning/[0.08] px-4 py-3.5 sm:flex-row sm:items-center">
+          <p className="flex items-start gap-2.5 text-xs leading-relaxed text-warning">
+            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
             Your wallet is locked on this device, so selling actions are disabled. Unlock it to list new work, respond
             to offers, or start a checkout.
           </p>
@@ -691,7 +691,7 @@ export function StudioClient({ initialTab }: { initialTab: StudioTab }) {
                         {formatUct(order.price)} · {buyer ? `from ${order.sellerName ?? shortAddress(order.sellerAddress, 6, 4)}` : `to ${order.buyerName ?? shortAddress(order.buyerAddress, 6, 4)}`} · {formatDate(order.createdAt)}
                       </p>
                       {order.status === "awaiting_payment" ? (
-                        <p className="mt-1 text-[11px] text-amber-200/85">
+                        <p className="mt-1 text-[11px] text-warning">
                           {buyer ? `Payment is due by ${formatDate(order.paymentDeadline)}.` : "Waiting for the buyer to complete payment."}
                         </p>
                       ) : null}

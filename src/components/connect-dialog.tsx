@@ -420,7 +420,7 @@ export function ConnectDialog() {
                 </button>
               ) : (
                 <div className="rounded-xl border border-destructive/30 bg-destructive/[0.06] p-3.5 text-left">
-                  <p className="text-xs leading-relaxed text-red-100/90">
+                  <p className="text-xs leading-relaxed text-destructive">
                     Removing the saved wallet deletes its encrypted local record. Your collectibles and wallet remain on
                     Unicity and can be restored with your recovery phrase. Make sure you have that phrase before
                     continuing.
@@ -469,8 +469,8 @@ export function ConnectDialog() {
               </DialogDescription>
             </DialogHeader>
             <RecoveryPhraseGrid phrase={backupPhrase} address={wallet?.directAddress} />
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3.5 py-3 text-xs leading-relaxed text-amber-100/90">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning/[0.08] px-3.5 py-3 text-xs leading-relaxed text-warning">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <span>
                 Anyone who has these words controls this wallet and its collectibles. Frani Mint support will never
                 ask you to share them.
@@ -609,7 +609,7 @@ function PasswordFields({
 
 function ErrorNote({ message }: { message: string }) {
   return (
-    <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-red-200">
+    <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-destructive">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{message}</span>
     </div>

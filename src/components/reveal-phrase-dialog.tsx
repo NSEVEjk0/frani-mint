@@ -68,15 +68,15 @@ export function RevealPhraseDialog({
 
         {!phrase ? (
           <div className="space-y-4">
-            <div className="flex items-start gap-2.5 rounded-xl border border-amber-400/25 bg-amber-400/[0.06] px-3.5 py-3 text-xs leading-relaxed text-amber-100/90">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <div className="flex items-start gap-2.5 rounded-xl border border-warning/35 bg-warning/[0.08] px-3.5 py-3 text-xs leading-relaxed text-warning">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <span>
                 Make sure nobody can see your screen before revealing the words. Never photograph them, paste them into
                 chat, or share them with anyone who contacts you about your account.
               </span>
             </div>
             {error ? (
-              <p role="alert" className="rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs text-red-200">
+              <p role="alert" className="rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs text-destructive">
                 {error}
               </p>
             ) : null}

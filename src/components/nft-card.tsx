@@ -118,6 +118,7 @@ export function NftCard({
   const accentStyle = {
     "--card-accent": accent.accent,
     "--card-accent-2": accent.accent2,
+    "--card-accent-soft": accent.soft,
   } as CSSProperties;
 
   return (
@@ -135,30 +136,36 @@ export function NftCard({
             className="pointer-events-none absolute inset-0 opacity-0 mix-blend-screen transition-opacity duration-700 group-hover:opacity-100"
             style={{
               background:
-                "radial-gradient(90% 70% at 18% 100%, rgb(var(--card-accent) / 0.34), transparent 68%)",
+                "radial-gradient(90% 70% at 18% 100%, rgb(var(--card-accent-soft) / 0.34), transparent 68%)",
             }}
           />
           <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
             {isAuction ? (
-              <Badge variant="live" className="glass-strong gap-1.5 border-ember/40 bg-ember-deep/40 px-2.5 text-[10px] uppercase tracking-[0.14em] text-ember-light">
+              <Badge
+                variant="live"
+                className="gap-1.5 border-ember/45 bg-[#1d110f]/65 px-2.5 text-[10px] uppercase tracking-[0.14em] text-ember-light backdrop-blur-md"
+              >
                 <span className="h-1.5 w-1.5 animate-pulse-soft rounded-full bg-ember-light shadow-[0_0_0_3px_rgba(229,176,162,0.18)]" /> Live auction
               </Badge>
             ) : listing?.status === "active" ? (
               <Badge
-                variant="secondary"
-                className="glass-strong border-[rgb(var(--card-accent)/0.45)] bg-black/40 text-[10px] uppercase tracking-[0.14em] text-[rgb(var(--card-accent))]"
+                variant="outline"
+                className="border-[rgb(var(--card-accent-soft)/0.45)] bg-[#120e0a]/60 text-[10px] uppercase tracking-[0.14em] text-[rgb(var(--card-accent-soft))] backdrop-blur-md"
               >
                 Buy now
               </Badge>
             ) : null}
             {nft.editionSize > 1 ? (
-              <Badge variant="secondary" className="glass-strong border-border/70 font-mono text-[10px]">
+              <Badge
+                variant="outline"
+                className="border-white/20 bg-[#120e0a]/55 font-mono text-[10px] text-white/90 backdrop-blur-md"
+              >
                 Edition {editionLabel}
               </Badge>
             ) : null}
           </div>
           <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between opacity-0 transition-all duration-300 group-hover:opacity-100">
-            <span className="glass-strong inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-medium text-foreground shadow-lg">
+            <span className="glass-strong inline-flex items-center gap-1.5 rounded-full border border-border/80 px-3 py-1.5 text-[11px] font-medium text-foreground shadow-lg">
               Open work <ArrowUpRight className="h-3 w-3 text-[rgb(var(--card-accent))]" />
             </span>
           </div>
@@ -173,8 +180,8 @@ export function NftCard({
         className={cn(
           "absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition-all",
           favorite
-            ? "border-primary/50 bg-primary/20 text-primary"
-            : "border-white/10 bg-black/35 text-white/80 hover:border-white/25 hover:text-white"
+            ? "border-[rgb(var(--card-accent-soft)/0.6)] bg-[rgb(var(--card-accent-soft)/0.24)] text-[rgb(var(--card-accent-soft))]"
+            : "border-white/15 bg-black/40 text-white/85 hover:border-white/30 hover:text-white"
         )}
       >
         <Heart className={cn("h-3.5 w-3.5", favorite && "fill-current")} />

@@ -147,7 +147,7 @@ export function BidDialog({
             and complete checkout. Bids in the final five minutes extend the auction by five minutes.
           </div>
           {error ? (
-            <p role="alert" className="rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-red-200">
+            <p role="alert" className="rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-destructive">
               {error}
             </p>
           ) : null}

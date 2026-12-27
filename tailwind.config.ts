@@ -52,7 +52,7 @@ const config: Config = {
           deep: "#a68b5f",
         },
         petrol: {
-          DEFAULT: "#2e7f7a",
+          DEFAULT: "#256f6b",
           light: "#74c4bd",
           deep: "#123c3b",
         },

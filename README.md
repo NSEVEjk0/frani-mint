@@ -2,7 +2,7 @@
 
 **Collectible art with verifiable provenance on Unicity.**
 
-Frani Mint is a self-custodial studio and marketplace for digital collectibles on Unicity testnet2. Creators publish curated collections, mint single works or numbered editions from uploaded, generative, AI-assisted, moving-image, or audio media, and choose how each piece reaches collectors: a fixed price, a timed auction, or open offers. Collectors settle purchases directly in UCT from their own wallets, receive a signed ownership record, and can verify the complete provenance chain offline.
+Frani Mint is a self-custodial studio and marketplace for digital collectibles on Unicity testnet2, built for collectors and autonomous agents. Creators publish curated collections, mint single works or numbered editions from uploaded, generative, AI-assisted, moving-image, or audio media, and choose how each piece reaches collectors: a fixed price, a timed auction, or open offers. Collectors settle purchases directly in UCT from their own wallets, receive a signed ownership record, and can verify the complete provenance chain offline. Software can discover the entire catalogue through a machine-readable manifest at `/api/agent`, read certificates as JSON, and verify them offline with the public registry key.
 
 **Live:** [frani-mint.vercel.app](https://frani-mint.vercel.app) · **Network:** Unicity testnet2 · **Registry public key:** `03a1303a5af93c09d43b5fec8d4cfaf10b5986c8f4312768c09d7591b5cf8f5da7`
 
@@ -12,7 +12,7 @@ Frani Mint is a self-custodial studio and marketplace for digital collectibles o
 
 Most digital collectible platforms stop at a listing page. They host an image, record a sale in a private table, and ask collectors to trust the interface. Frani Mint treats the record as part of the artwork instead. Every work carries a creator-signed manifest over its metadata, a media digest, and a chain of ownership transfers that the marketplace countersigns. Every sale settles in real UCT transfers directly between self-custodial wallets, with creator royalties paid in the same checkout. The result is a marketplace that behaves like a carefully run gallery and an auditable registry at the same time.
 
-The product is built for people who care about the object and the story around it: independent artists publishing small bodies of work, collectors who read a certificate before they read a price, and developers who want a clear reference implementation of a Unicity-native marketplace.
+The product is built for people and software that care about the object and the story around it: independent artists publishing small bodies of work, collectors who read a certificate before they read a price, and autonomous agents operating on Unicity's bearer-object model. Because assets live off-chain as self-contained cryptographic objects that settle peer-to-peer and verify locally, Frani Mint treats agent access as a first-class surface rather than an afterthought.
 
 > **Testnet notice.** Frani Mint currently operates on Unicity testnet2. Testnet UCT carries no monetary value. Works minted here are intended for collecting, exhibition, and exercising the full wallet, settlement, and provenance flow before any mainnet deployment.
 
@@ -52,6 +52,12 @@ Every mint and transfer is recorded in an append-only provenance ledger. A downl
 ### Studio
 
 The studio dashboard aggregates portfolio floor, settled sales, royalties earned, active listings, live auctions, offers received, and pending payments. It manages owned works, listings, incoming and outgoing offers, orders, collections, and personal activity in one place; saved works live at `/watchlist`, and notifications are available from the header on every page.
+
+### Agent access
+
+Unicity is infrastructure for the autonomous agentic internet, and Frani Mint exposes the product to agents through the same open protocol it uses in the browser. `/api/agent` publishes a machine-readable manifest with schema version, network, settlement asset, registry public key, capabilities, public endpoints, authenticated workflows, certificate format, and supported asset classes. `/llms.txt` mirrors the same map for language models, and `/agents` is a rendered guide with quickstart commands, the endpoint table, and wallet-signed workflows.
+
+Agents can discover and filter works, read collections and creators, search the catalogue, follow the public activity feed, download `franimint-cert/1` certificates, and verify them through `/api/verify` or the standalone offline script. Writes remain non-custodial: an agent holds its own Unicity key material and signs the same challenge, creator manifest, listing authorization, bid, and payment receipt payloads as a browser wallet. Creators can publish agent-native assets under the **Agent assets** collection category, including identities, capability packs, access rights, data licenses, reputation badges, and service rights. A dedicated agent SDK and webhook notifications are on the roadmap; until then the documented HTTP API and signing payloads are the integration surface.
 
 ### Wallet
 
@@ -233,6 +239,7 @@ The official wallet recovery phrase is read from `SEED_MNEMONIC`. Keep a secure 
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | Data model, request flows, auth, payments, auction and offer state machines, certificates. |
 | [API reference](docs/API.md) | Every route, payload, response, and error condition. |
+| [Agent integration guide](docs/AGENTS.md) | Discovery manifest, public reads, offline verification, wallet-signed workflows, and agent-native assets. |
 | [Provenance](docs/PROVENANCE.md) | Canonical manifests, signature formats, certificate schema, independent verification. |
 | [Security model](SECURITY.md) | Threat model, controls, trust boundaries, known limitations, disclosure policy. |
 | [Deployment](docs/DEPLOYMENT.md) | Vercel, Turso, environment setup, seeding, custom domains, rollbacks. |

@@ -6,8 +6,11 @@ import {
   Coins,
   Fingerprint,
   Gavel,
+  KeyRound,
+  Layers,
   ShieldCheck,
   Sparkles,
+  Terminal,
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +32,7 @@ import { compactNumber } from "@/lib/shared/format";
 import { getSessionPubkey } from "@/lib/server/auth";
 import { runMaintenance } from "@/lib/server/maintenance";
 import { getHomeData } from "@/lib/server/stats";
+import { APP_URL } from "@/lib/shared/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +64,7 @@ export default async function HomePage() {
           <div className="grid items-center gap-14 lg:grid-cols-[1.06fr_0.94fr] lg:gap-16">
             <div className="animate-fade-up">
               <div className="mb-7 flex items-center gap-3">
-                <span className="h-px w-10 bg-gradient-to-r from-primary via-ember-light/80 to-transparent" />
+                <span className="h-px w-10 bg-gradient-to-r from-primary via-ember/80 to-transparent" />
                 <span className="h-1 w-1 rotate-45 bg-primary" />
                 <span className="eyebrow text-primary/90">The collectibles marketplace for Unicity</span>
               </div>
@@ -144,7 +148,7 @@ export default async function HomePage() {
                     </div>
                     <div className="absolute inset-x-5 bottom-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                       <div className="min-w-0">
-                        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-primary">
+                        <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#ecd2a0]">
                           {hero.collectionName}
                           {hero.collectionVerified ? <VerifiedSeal size={12} /> : null}
                         </p>
@@ -185,7 +189,7 @@ export default async function HomePage() {
                     <GenerativeArt seed={42} style="meridian" palette="champagne" title="Meridian study" />
                   </div>
                   <div className="absolute inset-x-5 bottom-5 rounded-2xl border border-white/10 bg-black/50 p-4 backdrop-blur-xl">
-                    <p className="eyebrow text-primary">The first light</p>
+                    <p className="eyebrow text-[#ecd2a0]">The first light</p>
                     <p className="display mt-1 text-3xl text-white">Meridian study</p>
                     <p className="mt-2 text-xs text-white/65">A generative work from the Frani Mint studio.</p>
                   </div>
@@ -225,18 +229,18 @@ export default async function HomePage() {
         </div>
 
         {/* Metrics */}
-        <div className="relative border-y border-primary/15 bg-[linear-gradient(90deg,rgba(124,75,107,0.09),rgba(11,9,8,0.3)_28%,rgba(11,9,8,0.3)_72%,rgba(46,127,122,0.1))]">
+        <div className="relative border-y border-primary/15 bg-[linear-gradient(90deg,rgba(124,75,107,0.09),rgba(255,253,248,0.68)_28%,rgba(255,253,248,0.68)_72%,rgba(46,127,122,0.1))] shadow-[inset_0_1px_0_rgba(255,255,255,0.7),inset_0_-1px_0_rgba(255,255,255,0.5)]">
           <div className="twill pointer-events-none absolute inset-0 opacity-70" />
           <div className="relative mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-5 py-10 sm:grid-cols-4 sm:px-8">
             {[
-              { value: compactNumber(stats.works), label: "Signed works", note: "Every work is signed at mint on Unicity.", tone: "bg-primary shadow-[0_0_10px_rgba(213,193,154,0.7)]" },
-              { value: compactNumber(stats.collections), label: "Collections", note: "Collections are curated and artist-led.", tone: "bg-petrol-light shadow-[0_0_10px_rgba(116,196,189,0.6)]" },
-              { value: compactNumber(stats.creators), label: "Studios", note: "Independent studios are publishing here.", tone: "bg-ember-light shadow-[0_0_10px_rgba(229,176,162,0.6)]" },
+              { value: compactNumber(stats.works), label: "Signed works", note: "Every work is signed at mint on Unicity.", tone: "bg-primary shadow-[0_0_0_3px_rgba(124,83,41,0.14)]" },
+              { value: compactNumber(stats.collections), label: "Collections", note: "Collections are curated and artist-led.", tone: "bg-petrol shadow-[0_0_0_3px_rgba(46,127,122,0.14)]" },
+              { value: compactNumber(stats.creators), label: "Studios", note: "Independent studios are publishing here.", tone: "bg-ember shadow-[0_0_0_3px_rgba(184,115,106,0.16)]" },
               {
                 value: stats.volume === "0" ? "0" : `${formatUctNumber(stats.volume, 2)}`,
                 label: "UCT volume",
                 note: "Total value settled directly in UCT to date.",
-                tone: "bg-plum-light shadow-[0_0_10px_rgba(197,154,184,0.6)]",
+                tone: "bg-plum shadow-[0_0_0_3px_rgba(124,75,107,0.14)]",
               },
             ].map((metric, i) => (
               <div key={metric.label} className={i > 0 ? "sm:border-l sm:border-primary/15 sm:pl-8" : ""}>
@@ -347,7 +351,7 @@ export default async function HomePage() {
 
       {/* How it works / provenance */}
       <section
-        className="relative border-t border-border/40 bg-[radial-gradient(ellipse_at_15%_10%,rgba(124,75,107,0.1),transparent_48%),radial-gradient(ellipse_at_88%_75%,rgba(46,127,122,0.09),transparent_50%),linear-gradient(180deg,rgba(12,11,9,0.78),rgba(9,8,7,0.86))]"
+        className="relative border-t border-border/60 bg-[radial-gradient(ellipse_at_15%_10%,rgba(124,75,107,0.11),transparent_48%),radial-gradient(ellipse_at_88%_75%,rgba(46,127,122,0.1),transparent_50%),linear-gradient(180deg,rgba(255,253,248,0.62),rgba(235,228,214,0.7))]"
         id="how-it-works"
       >
         <div className="twill pointer-events-none absolute inset-0 opacity-60" />
@@ -355,7 +359,7 @@ export default async function HomePage() {
           <div className="grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
             <div>
               <p className="mb-4 inline-flex items-center gap-2.5">
-                <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+                <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
                 <span className="h-1 w-1 rotate-45 bg-primary/90" />
                 <span className="eyebrow">The Frani Mint standard</span>
               </p>
@@ -371,25 +375,25 @@ export default async function HomePage() {
                 {[
                   {
                     icon: Sparkles,
-                    tone: "border-primary/30 bg-[linear-gradient(145deg,rgba(213,193,154,0.16),rgba(213,193,154,0.04))] text-primary",
+                    tone: "border-primary/35 bg-[linear-gradient(145deg,rgba(213,169,108,0.22),rgba(213,169,108,0.06))] text-primary shadow-[0_10px_24px_-16px_rgba(124,83,41,0.5)]",
                     title: "Create with ownership built in",
                     body: "Mint single works or numbered editions with uploaded art, generative compositions, or AI-assisted images. Each token receives a unique metadata digest and a creator signature over the manifest.",
                   },
                   {
                     icon: Gavel,
-                    tone: "border-ember/35 bg-[linear-gradient(145deg,rgba(184,115,106,0.2),rgba(184,115,106,0.04))] text-ember-light",
+                    tone: "border-ember/40 bg-[linear-gradient(145deg,rgba(184,115,106,0.22),rgba(184,115,106,0.06))] text-ember shadow-[0_10px_24px_-16px_rgba(184,115,106,0.55)]",
                     title: "Trade in the format that fits",
                     body: "List immediately at a fixed price, open a timed auction with an optional reserve and buyout, or invite offers from collectors. Every checkout spells out the exact UCT legs before anything is signed.",
                   },
                   {
                     icon: BadgeCheck,
-                    tone: "border-petrol/40 bg-[linear-gradient(145deg,rgba(46,127,122,0.22),rgba(46,127,122,0.04))] text-petrol-light",
+                    tone: "border-petrol/45 bg-[linear-gradient(145deg,rgba(46,127,122,0.22),rgba(46,127,122,0.06))] text-petrol shadow-[0_10px_24px_-16px_rgba(46,127,122,0.5)]",
                     title: "Settle with verifiable provenance",
                     body: "The buyer signs the payment receipt, the seller's authorization remains attached, and the Frani Mint registry countersigns the transfer. Anyone can verify a certificate without trusting the website interface.",
                   },
                 ].map((item) => (
                   <div key={item.title} className="flex gap-4">
-                    <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_rgba(255,246,228,0.08)] ${item.tone}`}>
+                    <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] ${item.tone}`}>
                       <item.icon className="h-4 w-4" />
                     </span>
                     <div>
@@ -460,7 +464,7 @@ export default async function HomePage() {
                     </div>
                   </div>
                 </div>
-                <div className="relative mt-5 rounded-2xl border border-primary/15 bg-[linear-gradient(135deg,rgba(46,127,122,0.1),rgba(9,8,7,0.6)_46%,rgba(124,75,107,0.12))] p-4 font-mono text-[10.5px] leading-relaxed text-muted-foreground shadow-[inset_0_1px_0_rgba(255,246,228,0.05)]">
+                <div className="relative mt-5 rounded-2xl border border-primary/20 bg-[linear-gradient(135deg,rgba(46,127,122,0.09),rgba(255,253,248,0.86)_46%,rgba(124,75,107,0.1))] p-4 font-mono text-[10.5px] leading-relaxed text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.7),0_12px_30px_-24px_rgba(58,40,18,0.35)]">
                   <p className="text-primary/90">franimint-cert/1 · Unicity testnet2</p>
                   <p className="mt-1 flex items-center gap-2">
                     <span className="text-foreground/70">creator</span>{" "}
@@ -469,6 +473,129 @@ export default async function HomePage() {
                   <p className="mt-2 text-foreground/60">
                     Verified offline with the registry public key published at /api/registry.
                   </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Agent access */}
+      <section className="relative border-t border-border/50">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_12%_18%,rgba(46,127,122,0.09),transparent_50%),radial-gradient(ellipse_at_88%_82%,rgba(124,75,107,0.1),transparent_50%)]" />
+        <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
+          <div className="grid gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:items-center lg:gap-16">
+            <div className="min-w-0">
+              <p className="mb-4 inline-flex items-center gap-2.5">
+                <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
+                <span className="h-1 w-1 rotate-45 bg-primary/90" />
+                <span className="eyebrow">For the agentic internet</span>
+              </p>
+              <h2 className="display text-[2.2rem] leading-[1.06] text-foreground sm:text-[2.9rem]">
+                Bearer collectibles that{" "}
+                <span className="display-italic text-foil text-[1.08em] leading-[0.9]">software can verify</span>.
+              </h2>
+              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+                Unicity is built for autonomous agents and the people who operate them. Every Frani Mint work exposes
+                the same machine-readable record to a collector, a curator, or an agent: JSON discovery, a signed
+                provenance certificate, an offline verifier, and wallet-native UCT settlement without a custodian.
+              </p>
+              <div className="mt-8 space-y-5">
+                {[
+                  {
+                    icon: Layers,
+                    tone: "border-primary/35 bg-[linear-gradient(145deg,rgba(213,169,108,0.22),rgba(213,169,108,0.06))] text-primary",
+                    title: "A machine-readable catalogue and manifest",
+                    body: "Every work, listing, bid, certificate, and platform statistic is available as JSON through a documented public API, indexed by /api/agent and /llms.txt.",
+                  },
+                  {
+                    icon: Terminal,
+                    tone: "border-petrol/45 bg-[linear-gradient(145deg,rgba(46,127,122,0.22),rgba(46,127,122,0.06))] text-petrol",
+                    title: "Verification that does not need this website",
+                    body: "A standalone script checks creator manifests, metadata and media digests, ownership transfers, and registry countersignatures against the published public key.",
+                  },
+                  {
+                    icon: KeyRound,
+                    tone: "border-ember/40 bg-[linear-gradient(145deg,rgba(184,115,106,0.22),rgba(184,115,106,0.06))] text-ember",
+                    title: "Self-custodial signing for humans and agents",
+                    body: "Agents hold their own Unicity key material and sign the same challenge, listing, bid, and payment receipt payloads as a browser wallet. No unsigned instruction is accepted.",
+                  },
+                ].map((item) => (
+                  <div key={item.title} className="flex gap-4">
+                    <span className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] ${item.tone}`}>
+                      <item.icon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <h3 className="text-[15px] font-medium text-foreground">{item.title}</h3>
+                      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Button asChild className="gap-2">
+                  <Link href="/agents">
+                    Explore agent access <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="gap-2">
+                  <a href="/api/agent" target="_blank" rel="noreferrer">
+                    Open the manifest <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                </Button>
+              </div>
+            </div>
+
+            <div className="crop-marks relative mx-auto w-full min-w-0 max-w-[540px] p-3">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-primary/[0.12]">
+                <ApertureOrnament size={520} />
+              </div>
+              <div className="pointer-events-none absolute -right-16 top-6 h-56 w-56 rounded-full bg-plum/[0.18] blur-3xl aurora-drift-c" />
+              <div className="pointer-events-none absolute -left-14 bottom-0 h-56 w-56 rounded-full bg-petrol/[0.16] blur-3xl aurora-drift-b" />
+              <div className="gilded-frame surface-elevated relative overflow-hidden rounded-[1.75rem] p-5 sm:p-7">
+                <div className="flex items-center justify-between gap-3 border-b border-border/70 pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary/35 bg-[linear-gradient(145deg,rgba(247,234,210,0.95),rgba(228,201,156,0.8))] text-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+                      <Terminal className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">Agent access</p>
+                      <p className="font-mono text-[10px] text-muted-foreground">GET /api/agent</p>
+                    </div>
+                  </div>
+                  <Badge variant="success" className="gap-1.5">
+                    <span className="status-dot" /> Public reads
+                  </Badge>
+                </div>
+                <div className="mt-5 flex items-center gap-2 rounded-xl border border-primary/20 bg-[linear-gradient(135deg,rgba(46,127,122,0.09),rgba(255,253,248,0.88)_46%,rgba(124,75,107,0.09))] px-3.5 py-2.5 font-mono text-[11px] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]">
+                  <span className="text-primary">$</span>
+                  <span className="truncate text-foreground/80">curl -s {APP_URL}/api/agent</span>
+                </div>
+                <pre className="mt-4 overflow-x-auto rounded-xl border border-border/70 bg-card/70 p-4 font-mono text-[11px] leading-[1.8] text-foreground/80">
+                  <code>{`{
+  "schema": "franimint-agent/1",
+  "network": "testnet2",
+  "settlement": "UCT",
+  "capabilities": [
+    "discover", "verify-certificates",
+    "offline-verification", "agent-assets-category"
+  ],
+  "certificate": "franimint-cert/1"
+}`}</code>
+                </pre>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  <div className="rounded-xl border border-border/70 bg-background/45 px-3.5 py-3">
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Discovery guide</p>
+                    <Link href="/agents" className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-primary hover:text-foreground">
+                      /agents <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+                  <div className="rounded-xl border border-border/70 bg-background/45 px-3.5 py-3">
+                    <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Agent assets</p>
+                    <Link href="/collections?category=Agent+assets" className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-primary hover:text-foreground">
+                      Browse category <ArrowUpRight className="h-3 w-3" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -541,7 +668,7 @@ export default async function HomePage() {
               </div>
               <div className="surface relative flex items-center gap-4 overflow-hidden p-6">
                 <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-petrol/15 blur-3xl" />
-                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-petrol/35 bg-[linear-gradient(145deg,rgba(46,127,122,0.22),rgba(46,127,122,0.05))] text-petrol-light shadow-[inset_0_1px_0_rgba(255,246,228,0.1)]">
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-petrol/40 bg-[linear-gradient(145deg,rgba(46,127,122,0.22),rgba(46,127,122,0.05))] text-petrol shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_12px_28px_-18px_rgba(46,127,122,0.55)]">
                   <Fingerprint className="h-6 w-6" />
                 </div>
                 <div className="min-w-0">
@@ -564,14 +691,14 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-7xl overflow-hidden px-5 py-20 sm:px-8 sm:py-28">
           <div className="surface-elevated gilded-frame relative overflow-hidden rounded-[2rem] px-6 py-14 text-center sm:px-16 sm:py-20">
             <span aria-hidden="true" className="crop-marks-inset pointer-events-none absolute inset-0 rounded-[inherit]" />
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_0%,rgba(213,193,154,0.2),transparent_48%),radial-gradient(ellipse_at_86%_18%,rgba(124,75,107,0.24),transparent_48%),radial-gradient(ellipse_at_78%_100%,rgba(46,127,122,0.2),transparent_52%),radial-gradient(ellipse_at_12%_92%,rgba(184,115,106,0.18),transparent_48%)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_18%_0%,rgba(213,169,108,0.3),transparent_48%),radial-gradient(ellipse_at_86%_18%,rgba(124,75,107,0.2),transparent_48%),radial-gradient(ellipse_at_78%_100%,rgba(46,127,122,0.2),transparent_52%),radial-gradient(ellipse_at_12%_92%,rgba(184,115,106,0.2),transparent_48%)]" />
             <div className="twill pointer-events-none absolute inset-0 opacity-70" />
-            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-primary/[0.13]">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-primary/[0.14]">
               <ApertureOrnament size={620} />
             </div>
-            <div className="pointer-events-none absolute inset-0 opacity-[0.16] [background-image:linear-gradient(to_right,rgba(213,193,154,0.2)_1px,transparent_1px),linear-gradient(to_bottom,rgba(213,193,154,0.2)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
+            <div className="pointer-events-none absolute inset-0 opacity-[0.5] [background-image:linear-gradient(to_right,rgba(133,96,50,0.16)_1px,transparent_1px),linear-gradient(to_bottom,rgba(133,96,50,0.16)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
             <div className="relative">
-              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/35 bg-[linear-gradient(145deg,rgba(213,193,154,0.2),rgba(184,115,106,0.08))] shadow-[inset_0_1px_0_rgba(255,246,228,0.18),0_18px_50px_-24px_rgba(213,193,154,0.6)]">
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-primary/40 bg-[linear-gradient(145deg,rgba(247,234,210,0.95),rgba(228,201,156,0.85))] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_50px_-24px_rgba(124,83,41,0.6)]">
                 <BrandMark size={40} className="text-primary" />
               </span>
               <p className="eyebrow mt-6">Open for artists and collectors</p>

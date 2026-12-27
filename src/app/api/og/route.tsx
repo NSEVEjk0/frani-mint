@@ -33,8 +33,8 @@ export async function GET(request: Request) {
           justifyContent: "space-between",
           padding: "68px 76px",
           background:
-            "linear-gradient(135deg, #0b0a09 0%, #12100c 48%, #1b160f 100%)",
-          color: "#efe9dd",
+            "linear-gradient(135deg, #faf6ed 0%, #f4ede1 48%, #efe5d6 100%)",
+          color: "#1f1a14",
           position: "relative",
         }}
       >
@@ -47,7 +47,7 @@ export async function GET(request: Request) {
             height: "620px",
             borderRadius: "999px",
             background:
-              "radial-gradient(circle, rgba(213,193,154,0.28) 0%, rgba(213,193,154,0.04) 48%, transparent 70%)",
+              "radial-gradient(circle, rgba(213,169,108,0.42) 0%, rgba(213,169,108,0.1) 48%, transparent 70%)",
           }}
         />
         <div
@@ -57,7 +57,7 @@ export async function GET(request: Request) {
             top: "170px",
             width: "360px",
             height: "360px",
-            border: "1px solid rgba(213,193,154,0.24)",
+            border: "1px solid rgba(124,83,41,0.24)",
             transform: "rotate(45deg)",
           }}
         />
@@ -68,7 +68,7 @@ export async function GET(request: Request) {
             top: "232px",
             width: "236px",
             height: "236px",
-            border: "1px solid rgba(213,193,154,0.34)",
+            border: "1px solid rgba(124,83,41,0.36)",
             transform: "rotate(45deg)",
           }}
         />
@@ -79,7 +79,7 @@ export async function GET(request: Request) {
             top: "298px",
             width: "104px",
             height: "104px",
-            background: "rgba(213,193,154,0.2)",
+            background: "rgba(124,83,41,0.14)",
             transform: "rotate(45deg)",
           }}
         />
@@ -89,7 +89,7 @@ export async function GET(request: Request) {
             style={{
               width: "34px",
               height: "34px",
-              border: "1.5px solid #d5c19a",
+              border: "1.5px solid #7c5329",
               transform: "rotate(45deg)",
               display: "flex",
               marginLeft: "4px",
@@ -97,7 +97,7 @@ export async function GET(request: Request) {
           />
           <div style={{ display: "flex", flexDirection: "column", marginLeft: "12px" }}>
             <div style={{ fontSize: "24px", letterSpacing: "4px", fontWeight: 600 }}>FRANI MINT</div>
-            <div style={{ fontSize: "11px", letterSpacing: "4px", color: "#a8a092", marginTop: "4px" }}>
+            <div style={{ fontSize: "11px", letterSpacing: "4px", color: "#766a58", marginTop: "4px" }}>
               COLLECTIBLES ON UNICITY
             </div>
           </div>
@@ -110,7 +110,7 @@ export async function GET(request: Request) {
               fontSize: "15px",
               letterSpacing: "3px",
               textTransform: "uppercase",
-              color: "#d5c19a",
+              color: "#7c5329",
               marginBottom: "22px",
             }}
           >
@@ -133,7 +133,7 @@ export async function GET(request: Request) {
               marginTop: "24px",
               fontSize: "24px",
               lineHeight: 1.4,
-              color: "#b9b1a3",
+              color: "#51483c",
               display: "flex",
               maxWidth: "680px",
             }}
@@ -147,15 +147,15 @@ export async function GET(request: Request) {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(213,193,154,0.18)",
+            borderTop: "1px solid rgba(124,83,41,0.2)",
             paddingTop: "24px",
             fontSize: "14px",
             letterSpacing: "1.5px",
-            color: "#9d9586",
+            color: "#7a6f5f",
           }}
         >
           <div style={{ display: "flex" }}>{meta}</div>
-          <div style={{ display: "flex", color: "#d5c19a" }}>frani-mint.vercel.app</div>
+          <div style={{ display: "flex", color: "#7c5329" }}>frani-mint.vercel.app</div>
         </div>
       </div>
     ),

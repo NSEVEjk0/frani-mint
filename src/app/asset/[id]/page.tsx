@@ -105,6 +105,7 @@ export default async function AssetPage({ params, searchParams }: { params: Para
   const accentStyle = {
     "--card-accent": accent.accent,
     "--card-accent-2": accent.accent2,
+    "--card-accent-soft": accent.soft,
   } as CSSProperties;
 
   function tabHref(next: string) {
@@ -150,7 +151,7 @@ export default async function AssetPage({ params, searchParams }: { params: Para
             <div className="pointer-events-none absolute -right-10 -top-10 hidden text-primary/[0.14] sm:block">
               <ApertureOrnament size={220} spin={false} />
             </div>
-            <div className="gilded-frame group relative">
+            <div className="gilded-frame group relative rounded-[1.75rem]">
               <div className="media-shell relative aspect-square overflow-hidden rounded-[1.75rem] border border-border/70">
                 <NftMedia nft={nft} controls fit="contain" priority />
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
@@ -158,34 +159,34 @@ export default async function AssetPage({ params, searchParams }: { params: Para
                   className="pointer-events-none absolute inset-0 mix-blend-screen opacity-60"
                   style={{
                     background:
-                      "radial-gradient(80% 60% at 15% 100%, rgb(var(--card-accent) / 0.2), transparent 68%)",
+                      "radial-gradient(80% 60% at 15% 100%, rgb(var(--card-accent-soft) / 0.22), transparent 68%)",
                   }}
                 />
                 <div className="absolute left-4 top-4 flex flex-wrap gap-2">
                   <Badge
-                    variant="secondary"
-                    className="glass-strong border-white/15 bg-black/40 text-[10px] uppercase tracking-[0.14em] text-white/90"
+                    variant="outline"
+                    className="border-white/20 bg-[#120e0a]/55 text-[10px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-md"
                   >
                     {MEDIA_LABEL[nft.mediaType] ?? "Digital work"}
                   </Badge>
                   {nft.editionSize > 1 ? (
                     <Badge
-                      variant="secondary"
-                      className="glass-strong border-[rgb(var(--card-accent)/0.45)] bg-black/40 font-mono text-[10px] text-[rgb(var(--card-accent))]"
+                      variant="outline"
+                      className="border-[rgb(var(--card-accent-soft)/0.45)] bg-[#120e0a]/55 font-mono text-[10px] text-[rgb(var(--card-accent-soft))] backdrop-blur-md"
                     >
                       Edition {nft.editionNumber} / {nft.editionSize}
                     </Badge>
                   ) : (
                     <Badge
-                      variant="secondary"
-                      className="glass-strong border-[rgb(var(--card-accent)/0.45)] bg-black/40 font-mono text-[10px] text-[rgb(var(--card-accent))]"
+                      variant="outline"
+                      className="border-[rgb(var(--card-accent-soft)/0.45)] bg-[#120e0a]/55 font-mono text-[10px] text-[rgb(var(--card-accent-soft))] backdrop-blur-md"
                     >
                       1 of 1
                     </Badge>
                   )}
                 </div>
                 <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-[10px] text-white/75 backdrop-blur-md">
-                  <ShieldCheck className="h-3 w-3 text-[rgb(var(--card-accent))]" /> Signed registry record · {nft.tokenId.slice(0, 12)}…
+                  <ShieldCheck className="h-3 w-3 text-[rgb(var(--card-accent-soft))]" /> Signed registry record · {nft.tokenId.slice(0, 12)}…
                 </div>
               </div>
             </div>
@@ -196,13 +197,13 @@ export default async function AssetPage({ params, searchParams }: { params: Para
           >
             {[
               { label: "Edition", value: nft.editionSize > 1 ? `${nft.editionNumber} of ${nft.editionSize}` : "Unique", tone: "before:bg-primary" },
-              { label: "Minted", value: formatDate(nft.mintedAt), tone: "before:bg-petrol-light" },
-              { label: "Royalty", value: `${nft.royaltyBps / 100}%`, tone: "before:bg-ember-light" },
-              { label: "Media", value: nft.mediaType === "generative" ? "Generative" : nft.mediaType === "ai" ? "AI-assisted" : nft.mediaType === "video" ? "Video" : nft.mediaType === "audio" ? "Audio" : "Image", tone: "before:bg-plum-light" },
+              { label: "Minted", value: formatDate(nft.mintedAt), tone: "before:bg-petrol" },
+              { label: "Royalty", value: `${nft.royaltyBps / 100}%`, tone: "before:bg-ember" },
+              { label: "Media", value: nft.mediaType === "generative" ? "Generative" : nft.mediaType === "ai" ? "AI-assisted" : nft.mediaType === "video" ? "Video" : nft.mediaType === "audio" ? "Audio" : "Image", tone: "before:bg-plum" },
             ].map((item) => (
               <div
                 key={item.label}
-                className={`relative overflow-hidden rounded-xl border border-border/60 bg-[linear-gradient(160deg,rgba(255,246,228,0.035),rgba(255,246,228,0.008))] px-3.5 py-3 before:absolute before:inset-x-0 before:top-0 before:h-px before:opacity-70 ${item.tone}`}
+                className={`relative overflow-hidden rounded-xl border border-border/70 bg-[linear-gradient(165deg,rgba(255,253,248,0.95),rgba(246,240,229,0.9))] px-3.5 py-3 shadow-[0_10px_30px_-24px_rgba(58,40,18,0.4)] before:absolute before:inset-x-0 before:top-0 before:h-px before:opacity-80 ${item.tone}`}
               >
                 <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{item.label}</p>
                 <p className="mt-1 font-mono text-xs text-foreground">{item.value}</p>

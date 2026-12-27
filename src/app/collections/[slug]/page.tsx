@@ -177,7 +177,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
                 seed={collection.id}
                 size={112}
                 shape="rounded"
-                className="rounded-3xl border-2 border-primary/35 shadow-2xl ring-4 ring-black/30"
+                className="rounded-3xl border-2 border-[#f4e7cd] shadow-2xl ring-4 ring-[#3a2b18]/20"
               />
               <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -220,13 +220,13 @@ export default async function CollectionPage({ params, searchParams }: { params:
           <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-primary/20 bg-primary/15 sm:grid-cols-3 lg:grid-cols-6">
             {[
               { label: "Floor price", value: collection.stats.floorPrice ? formatUct(collection.stats.floorPrice) : "—", tone: "bg-primary" },
-              { label: "Total volume", value: formatUct(collection.stats.volume), tone: "bg-petrol-light" },
-              { label: "Works", value: String(collection.stats.items), tone: "bg-ember-light" },
-              { label: "Owners", value: String(collection.stats.owners), tone: "bg-plum-light" },
+              { label: "Total volume", value: formatUct(collection.stats.volume), tone: "bg-petrol" },
+              { label: "Works", value: String(collection.stats.items), tone: "bg-ember" },
+              { label: "Owners", value: String(collection.stats.owners), tone: "bg-plum" },
               { label: "Listed", value: String(collection.stats.listed), tone: "bg-primary" },
-              { label: "Best offer", value: collection.stats.bestOffer ? formatUct(collection.stats.bestOffer) : "—", tone: "bg-petrol-light" },
+              { label: "Best offer", value: collection.stats.bestOffer ? formatUct(collection.stats.bestOffer) : "—", tone: "bg-petrol" },
             ].map((stat) => (
-              <div key={stat.label} className="relative bg-[linear-gradient(165deg,#12100e,#0b0a08)] px-5 py-4">
+              <div key={stat.label} className="relative bg-[linear-gradient(165deg,#fffdf8,#f7f1e6)] px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                 <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                   <span className={`h-1 w-1 rounded-full ${stat.tone}`} /> {stat.label}
                 </p>

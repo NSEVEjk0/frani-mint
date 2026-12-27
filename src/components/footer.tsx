@@ -27,6 +27,7 @@ const COLUMNS = [
     links: [
       { href: "/docs#provenance", label: "Provenance certificates" },
       { href: "/verify", label: "Verify a certificate" },
+      { href: "/agents", label: "Agent access and API" },
       { href: "/docs#security", label: "Security model" },
       { href: "/api/registry", label: "Registry public key" },
     ],
@@ -35,17 +36,19 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-border/50 bg-[linear-gradient(180deg,rgba(13,11,9,0.8),rgba(7,6,5,0.92))]">
+    <footer className="relative mt-24 overflow-hidden border-t border-border/70 bg-[linear-gradient(180deg,#f7f2e7_0%,#eee6d6_100%)]">
+      <div className="twill pointer-events-none absolute inset-0 opacity-80" />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent" />
-      <div className="pointer-events-none absolute -bottom-32 right-[-6rem] text-primary/[0.055]">
+      <div className="pointer-events-none absolute -bottom-32 right-[-6rem] text-primary/[0.08]">
         <ApertureOrnament size={480} spin={false} />
       </div>
       <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-petrol/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 top-10 h-64 w-64 rounded-full bg-plum/10 blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.35fr_2fr]">
           <div>
             <Link href="/" className="inline-flex items-center gap-3" aria-label="Frani Mint home">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/25 bg-[linear-gradient(145deg,rgba(213,193,154,0.14),rgba(184,115,106,0.06))] shadow-[inset_0_1px_0_rgba(255,246,228,0.12)]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/30 bg-[linear-gradient(145deg,rgba(247,234,210,0.95),rgba(228,201,156,0.8))] shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_24px_-16px_rgba(124,83,41,0.5)]">
                 <BrandMark size={28} className="text-primary" />
               </span>
               <span className="flex flex-col leading-none">
@@ -62,7 +65,7 @@ export function Footer() {
               signed editions with permanent metadata, collectors settle purchases directly in UCT, and every transfer
               extends a provenance record that anyone can verify.
             </p>
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-[linear-gradient(120deg,rgba(213,193,154,0.08),rgba(46,127,122,0.08))] px-3 py-1.5 text-[11px] text-muted-foreground">
+            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-card/70 px-3 py-1.5 text-[11px] text-muted-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
               <span className="status-dot" />
               Operating on Unicity testnet2 · UCT settlement
             </div>

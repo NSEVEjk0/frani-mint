@@ -145,7 +145,7 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-10 max-w-3xl">
         <p className="mb-4 inline-flex items-center gap-2.5">
-          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
           <span className="h-1 w-1 rotate-45 bg-primary/90" />
           <span className="eyebrow">Certificate verifier</span>
         </p>
@@ -236,7 +236,7 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
             )}
 
             {error ? (
-              <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-red-200">
+              <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-destructive">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -249,19 +249,19 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
                 className={cn(
                   "surface overflow-hidden border",
                   result.valid
-                    ? "border-emerald-400/25"
+                    ? "border-success/35"
                     : "border-destructive/35"
                 )}
               >
                 <div className={cn(
                   "flex items-start gap-4 border-b px-5 py-5 sm:px-6",
-                  result.valid ? "border-emerald-400/15 bg-emerald-400/[0.05]" : "border-destructive/20 bg-destructive/[0.07]"
+                  result.valid ? "border-success/20 bg-success/[0.07]" : "border-destructive/20 bg-destructive/[0.07]"
                 )}>
                   <div className={cn(
                     "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border",
                     result.valid
-                      ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-300"
-                      : "border-destructive/35 bg-destructive/15 text-red-300"
+                      ? "border-success/40 bg-success/10 text-success"
+                      : "border-destructive/35 bg-destructive/15 text-destructive"
                   )}>
                     {result.valid ? <BadgeCheck className="h-6 w-6" /> : <AlertTriangle className="h-6 w-6" />}
                   </div>
@@ -290,9 +290,9 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-medium text-foreground">{check.label}</p>
                         {check.ok ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300"><Check className="h-3.5 w-3.5" /> Passed</span>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-success"><Check className="h-3.5 w-3.5" /> Passed</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] text-red-300"><X className="h-3.5 w-3.5" /> Failed</span>
+                          <span className="inline-flex items-center gap-1 text-[11px] text-destructive"><X className="h-3.5 w-3.5" /> Failed</span>
                         )}
                       </div>
                       <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">{check.detail}</p>
@@ -326,8 +326,8 @@ export function VerifyClient({ initialNftId }: { initialNftId?: string }) {
                     </div>
                     {result.errors.length > 0 ? (
                       <div className="mt-4 rounded-xl border border-destructive/30 bg-destructive/[0.07] p-4">
-                        <p className="text-xs font-medium text-red-200">Issues found</p>
-                        <ul className="mt-2 space-y-1.5 text-[11.5px] leading-relaxed text-red-200/90">
+                        <p className="text-xs font-medium text-destructive">Issues found</p>
+                        <ul className="mt-2 space-y-1.5 text-[11.5px] leading-relaxed text-destructive">
                           {result.errors.map((issue) => (
                             <li key={issue} className="flex items-start gap-2"><X className="mt-0.5 h-3 w-3 shrink-0" /> {issue}</li>
                           ))}

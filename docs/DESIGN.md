@@ -1,12 +1,12 @@
 # Design system
 
-Frani Mint is designed as a nocturnal gallery rather than a noisy crypto dashboard: a warm ink room lit by champagne, with slow aurora washes of petrol, plum, and ember, archival grain, woven texture, and high-contrast editorial type. The interface exists to give artwork, creator identity, and provenance room to breathe. This document records the visual language, typography, color, texture, components, and accessibility rules used across the product.
+Frani Mint is designed as a sunlit gallery rather than a noisy crypto dashboard: warm cream paper walls, deep ink typography, antique bronze accents, and metallic champagne-gold actions, with slow watercolour washes of petrol, plum, and ember, archival grain, woven texture, and high-contrast editorial type. The interface exists to give artwork, creator identity, and provenance room to breathe. This document records the visual language, typography, color, texture, components, and accessibility rules used across the product.
 
 ## 1. Principles
 
-1. **The artwork leads.** Every page is composed around the work, with generous whitespace, a near-black canvas, and restrained chrome. Interface elements recede until needed.
+1. **The artwork leads.** Every page is composed around the work, with generous whitespace, a warm cream canvas, and restrained chrome. Artwork is framed against the wall like a print, so dark and luminous pieces read with maximum depth.
 2. **Editorial, not transactional.** Display serif headlines, numbered sections, full-sentence descriptions, and fine hairlines give the product the cadence of a printed catalogue while keeping trading actions close at hand.
-3. **One warm light, with jewel depth.** Champagne leads every primary action, seal, and focus state. Petrol, plum, and ember support it as low-intensity aurora light, hairline gradients, and artwork-derived card accents, so color feels alive without competing with the art.
+3. **Bronze and gold, with jewel depth.** Antique bronze carries text accents, links, focus rings, and fine borders, while a metallic champagne-gold gradient marks primary actions. Petrol, plum, and ember support them as low-intensity watercolour light, hairline gradients, and artwork-derived card accents, so color feels alive without competing with the art.
 4. **Texture with restraint.** Archival grain, a fine twill weave, architectural bay lines, and gilded hairline frames give the surface a printed-catalogue material quality. Texture stays below the threshold of legibility.
 5. **Trust is visible.** Signature checks, registry records, royalty terms, and full payment breakdowns are shown in plain language. The product never asks users to believe a badge; it links to the evidence.
 6. **Full descriptions.** Product copy, transactional explanations, and documentation are written as complete thoughts. Micro-labels are short only where the meaning is unambiguous.
@@ -18,26 +18,26 @@ All colors are defined as HSL tokens in `src/app/globals.css` and exposed to Tai
 
 | Token | HSL | Hex approximation | Use |
 | --- | --- | --- | --- |
-| `--background` | `32 10% 4%` | `#0b0a09` | Page canvas. Warm near-black, never pure black. |
-| `--foreground` | `40 25% 92%` | `#efe9dd` | Primary text. Warm ivory. |
-| `--card` | `32 9% 6%` | `#11100e` | Surfaces and cards. |
-| `--primary` | `40 38% 73%` | `#d5c19a` | Champagne accent, buttons, focus, seals, prices. |
-| `--primary-foreground` | `32 14% 7%` | `#15120e` | Text on champagne. |
-| `--muted-foreground` | `36 9% 60%` | `#9e9788` | Secondary copy and metadata. |
-| `--border` | `34 10% 16%` | `#2c2822` | Hairlines and card borders. |
-| `--success` | `152 42% 48%` | `#47ad7c` | Verification pass, settled states. |
-| `--warning` | `38 70% 58%` | `#e0a64b` | Reserve not met, expiry notes. |
-| `--destructive` | `0 58% 49%` | `#c63a3a` | Errors, destructive confirms. |
+| `--background` | `38 38% 94%` | `#f5f0e5` | Page canvas. Warm cream paper, never pure white. |
+| `--foreground` | `28 16% 12%` | `#231f1b` | Primary text. Deep espresso ink. |
+| `--card` | `40 45% 97%` | `#fbf9f3` | Surfaces and cards. Bright parchment. |
+| `--primary` | `32 48% 33%` | `#7c5329` | Antique bronze for accents, links, focus, borders, and fine details. |
+| `--primary-foreground` | `40 40% 96%` | `#f9f5ed` | Text on bronze fills such as step indicators and badges. |
+| `--muted-foreground` | `30 12% 36%` | `#675f55` | Secondary copy and metadata. |
+| `--border` | `34 22% 82%` | `#d9cfc1` | Hairlines and card borders. |
+| `--success` | `152 45% 30%` | `#2a6f4d` | Verification pass, settled states. |
+| `--warning` | `30 78% 34%` | `#9a5513` | Reserve not met, expiry notes. |
+| `--destructive` | `0 62% 40%` | `#a52626` | Errors, destructive confirms. |
 
 Supporting accents are defined in `tailwind.config.ts` and used for depth, state, and artwork-derived highlights:
 
 | Token | Main hex | Light hex | Deep hex | Use |
 | --- | --- | --- | --- | --- |
-| `petrol` | `#2e7f7a` | `#74c4bd` | `#123c3b` | Aurora washes, verification and provenance details, Tide-derived cards. |
-| `plum` | `#7c4b6b` | `#c59ab8` | `#2d1a29` | Aurora washes, campaign surfaces, Dusk-derived cards. |
+| `petrol` | `#256f6b` | `#74c4bd` | `#123c3b` | Watercolour washes, provenance and verification details, Tide-derived cards. |
+| `plum` | `#7c4b6b` | `#c59ab8` | `#2d1a29` | Watercolour washes, campaign surfaces, Dusk-derived cards. |
 | `ember` | `#b8736a` | `#e5b0a2` | `#3a1f1b` | Live auction states, Ember-derived cards, warm hairlines. |
 
-Generative palettes (Champagne, Ember, Tide, Moss, Dusk, Monochrome) feed a palette-accent map in `src/lib/shared/generative.ts`. Work, collection, and creator cards expose their accent as `--card-accent` and `--card-accent-2`, driving hover borders, glow shadows, badge tints, collection dots, and top hairline sweeps. Beyond this, the interface remains warm ink and champagne.
+Generative palettes (Champagne, Ember, Tide, Moss, Dusk, Monochrome) feed a palette-accent map in `src/lib/shared/generative.ts`. Each palette exposes three RGB triplets: `accent` and `accent2` are deepened for legible borders, dots, prices, and hover states on cream; `soft` keeps the luminous artwork tone for badges, sheen, and glows sitting over dark artwork. Work, collection, and creator cards bind these to `--card-accent`, `--card-accent-2`, and `--card-accent-soft`. Beyond this, the interface remains warm cream, espresso ink, antique bronze, and metallic champagne-gold.
 
 ## 3. Typography
 
@@ -51,8 +51,8 @@ Generative palettes (Champagne, Ember, Tide, Moss, Dusk, Monochrome) feed a pale
 Rules:
 
 - Display: Fraunces `font-weight: 400`, tight tracking (`-0.018em`), line-height `1.04`.
-- Accent italic: `.display-italic` uses Instrument Serif italic at roughly `1.08em`, often paired with the champagne-to-petrol `.text-foil` gradient. It marks one emphasis phrase per headline so the voice stays editorial rather than decorative.
-- Eyebrows: 11 px, uppercase, `0.22em` letter-spacing, muted color, often introduced by a short champagne-to-petrol gradient rule and a rotated diamond marker.
+- Accent italic: `.display-italic` uses Instrument Serif italic at roughly `1.08em`, often paired with the bronze-to-ember-to-plum `.text-foil` gradient. It marks one emphasis phrase per headline so the voice stays editorial rather than decorative.
+- Eyebrows: 11 px, uppercase, `0.22em` letter-spacing, muted color, often introduced by a short bronze-to-ember-to-petrol gradient rule and a rotated diamond marker.
 - Editorial numbers: `.editorial-number` sets Instrument Serif with lining tabular numerals for homepage metrics, stat panels, and collection statistics.
 - Body copy: 15–17 px, line-height 1.7–1.85, muted color for supporting text.
 - Monospace is reserved for values that should not be mistaken for prose.
@@ -64,11 +64,11 @@ Rules:
 - Page vertical rhythm: 40–56 px top padding for interior pages; 80–112 px between major home sections.
 - Radii: pills for buttons and chips; 12 px fields; 16–24 px cards; 28–32 px hero and modal surfaces.
 - Borders: 1 px warm hairlines at 16–60% opacity. Shadows are soft, deep, and directional; colour glows are always low-opacity and derived from artwork or jewel accents.
-- The sticky header is 68 px tall and uses a dark glass surface (90% ink, 24 px blur) with a gradient hairline bottom edge. The announcement bar above it fades from plum ink to petrol ink.
-- Cards use a shared `.surface` treatment: a directional ink gradient, a fine top highlight, and a soft drop shadow. Hover lifts by 4 px, warms the border toward the card's artwork accent, and draws a hairline sweep across the top.
-- `.surface-elevated` adds a deeper shadow with a faint ember tint for hero artwork, certificates, and the closing call to action.
-- `.gilded-frame` paints a one-pixel champagne-to-petrol-to-ember gradient border using a masked pseudo-element. `.crop-marks` places print-registration corners outside featured frames; `.crop-marks-inset` places them inside clipped, rounded panels.
-- Texture layers: an SVG fractal-noise grain at roughly 5.5% opacity, a 45-degree twill weave on featured bands, six architectural bay lines masked toward the top, and a soft radial vignette.
+- The sticky header is 68 px tall and uses a cream glass surface (95% background, 24 px blur) with a gradient hairline bottom edge. The announcement bar above it fades from blush cream through warm cream to pale mint.
+- Cards use a shared `.surface` treatment: a light parchment gradient, a fine white top highlight, a bronze-warm hairline border, and a soft warm shadow. Hover lifts by 4 px, deepens the border toward the card's artwork accent, and draws a hairline sweep across the top.
+- `.surface-elevated` adds a deeper warm shadow with a faint ember tint for hero artwork, certificates, and the closing call to action.
+- `.gilded-frame` paints a one-pixel bronze-to-petrol-to-plum-to-ember gradient border using a masked pseudo-element. `.crop-marks` places print-registration corners outside featured frames; `.crop-marks-inset` places them inside clipped, rounded panels.
+- Texture layers: an SVG fractal-noise grain at roughly 5% opacity multiplied into the paper, a 45-degree dark twill weave on featured bands, six architectural bay lines masked toward the top, and a soft warm vignette at the edges.
 
 ## 5. Components
 
@@ -78,7 +78,7 @@ Rules:
 - **Aperture ornament:** a slow-rotating optical seal of concentric rings, 48 calibration ticks, and six interlocking blades. It appears behind the hero artwork, in the certificate panel, behind the closing call to action, and in the footer. Motion stops under reduced-motion preferences.
 - **Wordmark:** "FRANI" in Fraunces with 0.055em tracking, followed by "MINT" in small uppercase Inter with wide tracking.
 - **Verified seal:** a scalloped badge with a check, used sparingly for curated collections and verified studios.
-- **Avatars:** image or deterministic gradient initials derived from the account key. Rounded for people, rounded-square for collections.
+- **Avatars:** image or deterministic pastel jewel-tone gradient initials derived from the account key, set in deep ink on a soft tonal blend. Rounded for people, rounded-square for collections.
 
 ### Cards
 
@@ -88,18 +88,26 @@ Rules:
 
 ### Actions
 
-- Primary metallic champagne pill button: a four-stop champagne gradient with an inset top highlight, a lower inner shadow, and a warm outer glow. It is used for the main action on a screen.
-- Outline pill with a champagne-tinted hairline, translucent ink fill, and a soft champagne shadow on hover for secondary actions.
+- Primary metallic champagne-gold pill button: a four-stop gold gradient with a bronze hairline ring, inset top highlight, lower inner shadow, and a warm outer glow. It uses deep espresso text for contrast and marks the main action on a screen.
+- Outline pill with a bronze-tinted hairline, translucent parchment fill, and a soft bronze shadow on hover for secondary actions.
 - Ghost for tertiary and destructive-adjacent actions.
 - Circular icon buttons for favourites, search, notifications, share, and menu triggers.
 - Loading states preserve button width and replace icons with a spinner.
 
 ### Dialogs and menus
 
-- Modals use a near-black card, 28 px radius, deep shadow, and a hairline border. Scroll is contained at 88vh.
+- Modals use a parchment card, 28 px radius, warm deep shadow, and a hairline border over a blurred warm-ink overlay. Scroll is contained at 88vh.
 - The wallet menu is a compact card with account identity, balance panel, quick actions, and destructive disconnect at the bottom.
 - Search is a command-palette modal with an always-focused input, grouped results, and keyboard hints.
-- Mobile navigation opens as a right-side sheet with large serif destinations.
+- Mobile navigation opens as a right-side cream sheet with large serif destinations.
+- Status messages use semantic theme tokens (deep green for passed or settled, amber-brown for warnings, deep red for errors), so all states remain legible on cream.
+
+### Agent surfaces
+
+- The `/agents` page and homepage agent section use a terminal-and-manifest motif: a gilded parchment card with a bronze terminal mark, a live registry badge, a tinted command line, and a monospaced JSON excerpt.
+- Public endpoints are listed in a ruled table with green `GET` tokens and full-sentence descriptions; wallet-signed workflows sit in a numbered side panel.
+- Code blocks combine mono type with the same petrol-cream-plum tinted gradient used on certificates, keeping technical content inside the gallery language.
+- Agent-native works can be published under the **Agent assets** collection category, covering identities, capability packs, access rights, tool entitlements, data licenses, reputation badges, and service rights.
 
 ### Data display
 
@@ -147,7 +155,7 @@ Implementation rules:
 - Icon-only buttons carry `aria-label`; toggles expose `aria-pressed`.
 - Form controls have explicit labels; error summaries use `role="alert"`.
 - Color is never the only signal: verified states pair color with a seal and text; errors pair red with an icon and message; live auctions pair the dot with a "Live auction" label.
-- Contrast: foreground on background exceeds 12:1; muted text on background exceeds 5.5:1; champagne on dark exceeds 9:1. Champagne buttons use near-black text.
+- Contrast: espresso text on cream exceeds 14:1; muted text on cream exceeds 5.5:1; antique bronze on cream exceeds 5.8:1; success and warning text exceed 4.7:1; metallic gold buttons use deep espresso text above 15:1. Artwork overlays retain white text over dark scrims.
 - Images carry descriptive alt text; decorative artwork is marked hidden.
 - Reduced motion is respected globally.
 

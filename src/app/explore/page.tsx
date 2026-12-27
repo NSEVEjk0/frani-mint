@@ -97,7 +97,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
       <div className="mb-10 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
           <p className="mb-4 inline-flex items-center gap-2.5">
-            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
             <span className="h-1 w-1 rotate-45 bg-primary/90" />
             <span className="eyebrow">Explore the marketplace</span>
           </p>
@@ -111,13 +111,13 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
             by collection, medium, and price, or step into a live auction and place a bid backed by your wallet.
           </p>
         </div>
-        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-primary/20 bg-[linear-gradient(140deg,rgba(213,193,154,0.09),rgba(124,75,107,0.09)_48%,rgba(46,127,122,0.09))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,246,228,0.08)] lg:shrink-0">
+        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-primary/20 bg-[linear-gradient(140deg,rgba(213,169,108,0.16),rgba(124,75,107,0.1)_48%,rgba(46,127,122,0.1))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] lg:shrink-0">
           <div className="twill pointer-events-none absolute inset-0 opacity-70" />
           {[
             ["Works", compactNumber(stats.works), "bg-primary"],
-            ["For sale", compactNumber(stats.activeListings), "bg-petrol-light"],
-            ["Auctions", compactNumber(stats.liveAuctions), "bg-ember-light"],
-            ["Sales", compactNumber(stats.sales), "bg-plum-light"],
+            ["For sale", compactNumber(stats.activeListings), "bg-petrol"],
+            ["Auctions", compactNumber(stats.liveAuctions), "bg-ember"],
+            ["Sales", compactNumber(stats.sales), "bg-plum"],
           ].map(([label, value, tone]) => (
             <div key={label} className="relative min-w-[64px]">
               <p className="flex items-center gap-2">

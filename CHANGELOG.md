@@ -63,14 +63,24 @@ The first complete release of Frani Mint: a self-custodial studio and marketplac
 - Unit tests for UCT arithmetic and payment splits, and end-to-end registry integration tests for authentication, minting, certificates, primary and secondary sales, offers, auctions, and ownership guards.
 - Documentation covering architecture, API, provenance, security, deployment, operations, design, roadmap, contribution, and licensing.
 
+#### Agent access
+
+- Machine-readable discovery manifest at `/api/agent` (`franimint-agent/1`) listing the registry public key, network and UCT coin details, capabilities, public endpoints, wallet-signed workflows, certificate format, offline verifier, and agent asset classes.
+- Plain-text discovery guide at `/llms.txt` for language models and automated crawlers.
+- Rendered `/agents` guide with a discovery and verification quickstart, capability grid, endpoint map, offline verification example, and agent-native asset guidance.
+- Homepage "For the agentic internet" section, announcement-bar link, mobile navigation entry, footer link, sitemap entry, and documentation covering agent integration in `docs/AGENTS.md`.
+- New **Agent assets** collection category for agent identities, capability packs, access rights, tool entitlements, data licenses, reputation badges, and service rights.
+- Agent-native Open Graph image and plain-language explanation of the non-custodial signing boundary.
+
 #### Design and experience
 
-- Nocturnal gallery visual system pairing warm ink with champagne, petrol, plum, and ember accents across aurora washes, metallic buttons, and gilded hairline frames.
+- Sunlit cream gallery visual system: warm cream paper canvas, espresso ink typography, antique bronze accents, and metallic champagne-gold actions with petrol, plum, and ember watercolour washes.
 - Instrument Serif accent italic for highlighted headline phrases, large editorial statistics, and certificate-style emphasis, alongside Fraunces, Inter, and JetBrains Mono.
-- Archival grain, fine twill weave, architectural bay lines, soft vignette, and slow aurora drift built into the ambient background.
-- Palette-reactive work, collection, and creator cards that borrow hover borders, glows, badge tints, and accent dots from each artwork's own palette.
-- Aperture ornament motif, print-registration crop marks, light-sweep media sheen, metallic primary buttons, and richer glass header and footer treatments.
-- Responsive hero composition with a full-width mobile title, stacked price pill, and consistent accent headings across marketplace, studio, and documentation pages.
+- Archival grain multiplied into the paper, fine dark twill weave, architectural bay lines, soft warm vignette, and slow watercolour aurora drift built into the ambient background.
+- Palette-reactive work, collection, and creator cards with separate deep accents for cream surfaces and soft luminous accents for dark artwork overlays.
+- Aperture ornament motif, print-registration crop marks, light-sweep media sheen, metallic primary buttons, gilded bronzed frames, and cream glass header and footer treatments.
+- Pastel jewel-tone avatars with deep ink initials, semantic light-theme status colors, cream dialogs and menus, and a light Open Graph image, favicon theme color, and web manifest.
+- Responsive hero composition with a full-width mobile title, stacked price pill, and consistent accent headings across marketplace, studio, agents, and documentation pages.
 
 ### Security
 

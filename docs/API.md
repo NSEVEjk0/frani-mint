@@ -641,6 +641,14 @@ Public. Returns registry metadata:
 }
 ```
 
+### `GET /api/agent`
+
+Public. Returns the machine-readable agent discovery manifest (`franimint-agent/1`): schema version, network and UCT coin details, registry public key and endpoint, capability list, public endpoint map, wallet-signed workflows, certificate format, offline verifier command, agent asset classes, and canonical discovery links. Agents should fetch this manifest at session start instead of hard-coding endpoint metadata.
+
+### `GET /llms.txt`
+
+Public, static plain-text discovery document for language models and crawlers. Summarizes the product, canonical links, network details, certificate verification, agent-native asset classes, and current limitations.
+
 ### `GET /api/health`
 
 Public. Checks database connectivity and registry key availability.

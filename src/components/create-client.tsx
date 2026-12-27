@@ -525,7 +525,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
       <div className="mb-8 flex flex-col gap-4 border-b border-border/60 pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-3 inline-flex items-center gap-2.5">
-            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
             <span className="h-1 w-1 rotate-45 bg-primary/90" />
             <span className="eyebrow">Create</span>
           </p>
@@ -598,7 +598,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                     <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading your collections…
                   </div>
                 ) : collectionsError ? (
-                  <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/[0.06] p-5 text-sm text-red-100/90">
+                  <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-destructive/30 bg-destructive/[0.06] p-5 text-sm text-destructive">
                     <span>{collectionsError instanceof Error ? collectionsError.message : "Your collections could not be loaded."}</span>
                     <Button type="button" variant="outline" size="sm" onClick={() => void mutateCollections()}>Try again</Button>
                   </div>
@@ -1134,7 +1134,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
             ) : null}
 
             {error ? (
-              <div role="alert" className="mt-5 flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-red-200">
+              <div role="alert" className="mt-5 flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-destructive">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -1187,9 +1187,9 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                 />
               )}
               <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-                <Badge variant="secondary" className="glass-strong border-white/10 text-[10px] uppercase tracking-[0.14em] text-white/85">Live preview</Badge>
+                <Badge variant="outline" className="border-white/20 bg-black/45 text-[10px] uppercase tracking-[0.14em] text-white/90 backdrop-blur-md">Live preview</Badge>
                 {source === "generative" ? (
-                  <Badge variant="secondary" className="glass-strong border-white/10 font-mono text-[10px] text-white/85">{GENERATIVE_STYLES.find((s) => s.id === style)?.label}</Badge>
+                  <Badge variant="outline" className="border-white/20 bg-black/45 font-mono text-[10px] text-white/90 backdrop-blur-md">{GENERATIVE_STYLES.find((s) => s.id === style)?.label}</Badge>
                 ) : null}
               </div>
             </div>

@@ -40,17 +40,21 @@ export function isGenerativePalette(value: string): value is GenerativePaletteId
   return GENERATIVE_PALETTES.some((palette) => palette.id === value);
 }
 
-/** RGB triplets used for palette-reactive card glow and accent details. */
-export const PALETTE_ACCENTS: Record<string, { accent: string; accent2: string }> = {
-  champagne: { accent: "224 203 164", accent2: "184 147 92" },
-  ember: { accent: "238 162 122", accent2: "184 92 74" },
-  tide: { accent: "116 196 189", accent2: "60 132 142" },
-  moss: { accent: "172 188 128", accent2: "104 128 88" },
-  dusk: { accent: "196 164 224", accent2: "140 108 184" },
-  mono: { accent: "218 211 198", accent2: "150 144 132" },
+/**
+ * RGB triplets used for palette-reactive cards. `accent` and `accent2` are
+ * tuned for contrast on cream surfaces; `soft` is the original luminous tone
+ * reserved for badges, glows, and borders sitting over dark artwork.
+ */
+export const PALETTE_ACCENTS: Record<string, { accent: string; accent2: string; soft: string }> = {
+  champagne: { accent: "150 112 53", accent2: "107 79 38", soft: "240 226 196" },
+  ember: { accent: "176 80 54", accent2: "134 54 40", soft: "255 215 168" },
+  tide: { accent: "33 112 112", accent2: "22 84 92", soft: "160 224 218" },
+  moss: { accent: "100 118 62", accent2: "74 92 52", soft: "210 222 180" },
+  dusk: { accent: "118 82 152", accent2: "84 60 118", soft: "218 198 238" },
+  mono: { accent: "102 95 84", accent2: "72 67 60", soft: "232 227 216" },
 };
 
-export function paletteAccent(id?: string | null): { accent: string; accent2: string } {
+export function paletteAccent(id?: string | null): { accent: string; accent2: string; soft: string } {
   return PALETTE_ACCENTS[id ?? ""] ?? PALETTE_ACCENTS.champagne;
 }
 

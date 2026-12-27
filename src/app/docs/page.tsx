@@ -44,7 +44,7 @@ function Section({
   return (
     <section id={id} className="scroll-mt-24 border-t border-border/60 pt-12">
       <p className="mb-3 inline-flex items-center gap-2.5">
-        <span className="h-px w-7 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+        <span className="h-px w-7 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
         <span className="h-1 w-1 rotate-45 bg-primary/90" />
         <span className="eyebrow">{eyebrow}</span>
       </p>
@@ -59,7 +59,7 @@ export default function DocsPage() {
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-12 max-w-3xl">
         <p className="mb-4 inline-flex items-center gap-2.5">
-          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
           <span className="h-1 w-1 rotate-45 bg-primary/90" />
           <span className="eyebrow">Documentation</span>
         </p>
@@ -129,8 +129,8 @@ export default function DocsPage() {
                 </div>
               ))}
             </div>
-            <p className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-4 text-sm leading-relaxed">
-              <span className="font-medium text-amber-100/90">Testnet notice.</span> Frani Mint currently runs on
+            <p className="rounded-2xl border border-warning/30 bg-warning/[0.08] p-4 text-sm leading-relaxed">
+              <span className="font-medium text-warning">Testnet notice.</span> Frani Mint currently runs on
               Unicity testnet2. Testnet UCT carries no monetary value, and works minted here are intended for collecting,
               exhibition, and exercising the full wallet and provenance flow.
             </p>

@@ -17,6 +17,7 @@ export function CreatorCard({
   const accentStyle = {
     "--card-accent": accent.accent,
     "--card-accent-2": accent.accent2,
+    "--card-accent-soft": accent.soft,
   } as CSSProperties;
   return (
     <Link

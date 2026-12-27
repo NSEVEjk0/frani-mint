@@ -324,16 +324,16 @@ export function AssetTradePanel({ nft }: { nft: NftDetail }) {
       ) : null}
 
       {nft.highestOffer && (active || !reserved) ? (
-        <div className="mt-5 flex items-center justify-between rounded-xl border border-amber-400/20 bg-amber-400/[0.05] px-3.5 py-2.5 text-xs">
-          <span className="text-amber-100/85">
+        <div className="mt-5 flex items-center justify-between rounded-xl border border-warning/30 bg-warning/[0.08] px-3.5 py-2.5 text-xs">
+          <span className="text-warning">
             {nft.offersCount ?? 1} active offer{nft.offersCount === 1 ? "" : "s"}
           </span>
-          <span className="font-mono text-amber-100">Best {formatUct(nft.highestOffer)}</span>
+          <span className="font-mono text-warning">Best {formatUct(nft.highestOffer)}</span>
         </div>
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-4 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-red-200">
+        <p role="alert" className="mt-4 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-destructive">
           {error}
         </p>
       ) : null}

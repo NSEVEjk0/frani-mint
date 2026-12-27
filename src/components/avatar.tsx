@@ -44,10 +44,11 @@ export function Avatar({
         <img src={src} alt={name} className="h-full w-full object-cover" loading="lazy" />
       ) : (
         <span
-          className="flex h-full w-full items-center justify-center font-medium text-foreground/90"
+          className="flex h-full w-full items-center justify-center font-semibold"
           style={{
             fontSize: Math.max(10, Math.round(size * 0.32)),
-            background: `linear-gradient(145deg, hsl(${hue} 28% 22%), hsl(${(hue + 45) % 360} 24% 10%))`,
+            color: "hsl(28 24% 15%)",
+            background: `linear-gradient(145deg, hsl(${hue} 46% 88%), hsl(${(hue + 45) % 360} 34% 74%))`,
           }}
         >
           {initials(name)}

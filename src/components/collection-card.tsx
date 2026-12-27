@@ -24,6 +24,7 @@ export function CollectionCard({
   const accentStyle = {
     "--card-accent": accent.accent,
     "--card-accent-2": accent.accent2,
+    "--card-accent-soft": accent.soft,
   } as CSSProperties;
   return (
     <article style={accentStyle} className={cn("group surface card-lift work-card flex flex-col overflow-hidden", className)}>
@@ -52,10 +53,10 @@ export function CollectionCard({
             className="pointer-events-none absolute inset-0 opacity-40 mix-blend-screen transition-opacity duration-700 group-hover:opacity-80"
             style={{
               background:
-                "radial-gradient(80% 70% at 85% 0%, rgb(var(--card-accent) / 0.32), transparent 70%)",
+                "radial-gradient(80% 70% at 85% 0%, rgb(var(--card-accent-soft) / 0.32), transparent 70%)",
             }}
           />
-          <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-black/35 text-white/80 backdrop-blur-md transition-all group-hover:border-primary/40 group-hover:text-primary">
+          <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/85 backdrop-blur-md transition-all group-hover:border-[rgb(var(--card-accent-soft)/0.6)] group-hover:text-[rgb(var(--card-accent-soft))]">
             <ArrowUpRight className="h-3.5 w-3.5" />
           </span>
           <div className="absolute bottom-4 left-5">
@@ -65,7 +66,7 @@ export function CollectionCard({
               seed={collection.id}
               size={54}
               shape="rounded"
-              className="rounded-2xl border-2 border-[rgb(var(--card-accent)/0.5)] shadow-xl"
+              className="rounded-2xl border-2 border-[rgb(var(--card-accent-soft)/0.55)] shadow-xl"
             />
           </div>
         </div>

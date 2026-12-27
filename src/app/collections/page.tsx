@@ -56,7 +56,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
     <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="mb-12 max-w-3xl">
         <p className="mb-4 inline-flex items-center gap-2.5">
-          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+          <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
           <span className="h-1 w-1 rotate-45 bg-primary/90" />
           <span className="eyebrow">Collections</span>
         </p>

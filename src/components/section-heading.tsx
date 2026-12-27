@@ -30,7 +30,7 @@ export function SectionHeading({
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow ? (
           <p className="mb-3 inline-flex items-center gap-2.5">
-            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
             <span className="h-1 w-1 rotate-45 bg-primary/90" />
             <span className="eyebrow">{eyebrow}</span>
           </p>

@@ -443,7 +443,7 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
                       <div className="shrink-0 text-right">
                         <p className="font-mono text-sm text-foreground">{formatUct(leg.amount)}</p>
                         {proof ? (
-                          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-emerald-300/90">
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] text-success">
                             <BadgeCheck className="h-3 w-3" /> Transfer recorded
                           </p>
                         ) : null}
@@ -495,8 +495,8 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
                   </div>
 
                   {insufficient ? (
-                    <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] px-3.5 py-3 text-xs leading-relaxed text-amber-100/90">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                    <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/[0.08] px-3.5 py-3 text-xs leading-relaxed text-warning">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                       <span>
                         Your confirmed balance looks lower than this order. You can mint 100 test UCT from the wallet menu
                         on testnet, or add funds from another Unicity wallet, then retry.
@@ -520,7 +520,7 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
                           </Button>
                         </div>
                       ) : (
-                        <div className="mt-5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-red-200">
+                        <div className="mt-5 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-destructive">
                           This checkout belongs to a different wallet. Connect the buying wallet to pay, or return to
                           the work page.
                         </div>
@@ -584,7 +584,7 @@ export function CheckoutClient({ orderId }: { orderId: string }) {
               )}
 
               {error ? (
-                <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-red-200">
+                <div role="alert" className="mt-4 flex items-start gap-2.5 rounded-xl border border-destructive/35 bg-destructive/10 px-3.5 py-3 text-xs leading-relaxed text-destructive">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                   <span>{error}</span>
                 </div>

@@ -5,7 +5,7 @@
 export const APP_NAME = "Frani Mint";
 export const APP_TAGLINE = "Collectible art with verifiable provenance on Unicity.";
 export const APP_DESCRIPTION =
-  "Frani Mint is a self-custodial studio and marketplace for digital collectibles on Unicity. Create collections, mint signed works, take offers, run auctions, and settle every sale in UCT.";
+  "Frani Mint is a self-custodial studio and marketplace for digital collectibles on Unicity, built for collectors and autonomous agents. Create collections, mint signed works, run auctions, settle every sale in UCT, and verify provenance offline.";
 
 export const APP_URL =
   process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "https://frani-mint.vercel.app";
@@ -31,6 +31,7 @@ export const COLLECTION_CATEGORIES = [
   "Music",
   "Moving Image",
   "Collectibles",
+  "Agent assets",
   "Experimental",
 ] as const;
 

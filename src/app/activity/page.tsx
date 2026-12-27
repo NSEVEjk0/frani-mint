@@ -65,7 +65,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="mb-4 inline-flex items-center gap-2.5">
-            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember-light/80 to-petrol-light/70" />
+            <span className="h-px w-8 bg-gradient-to-r from-primary via-ember/80 to-petrol/85" />
             <span className="h-1 w-1 rotate-45 bg-petrol-light/90" />
             <span className="eyebrow">Activity</span>
           </p>
@@ -79,12 +79,12 @@ export default async function ActivityPage({ searchParams }: { searchParams: Sea
             and asset. Follow the feed to see what collectors are watching and which works are moving.
           </p>
         </div>
-        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-petrol/30 bg-[linear-gradient(140deg,rgba(46,127,122,0.12),rgba(11,9,8,0.35)_50%,rgba(124,75,107,0.1))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,246,228,0.08)] lg:shrink-0">
+        <div className="relative flex flex-wrap gap-x-8 gap-y-4 overflow-hidden rounded-2xl border border-petrol/30 bg-[linear-gradient(140deg,rgba(46,127,122,0.14),rgba(255,253,248,0.72)_50%,rgba(124,75,107,0.12))] px-6 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] lg:shrink-0">
           <div className="twill pointer-events-none absolute inset-0 opacity-70" />
           {[
             ["Sales", compactNumber(stats.sales), "bg-primary"],
-            ["Volume", formatUct(stats.volume), "bg-petrol-light"],
-            ["Live listings", compactNumber(stats.activeListings), "bg-plum-light"],
+            ["Volume", formatUct(stats.volume), "bg-petrol"],
+            ["Live listings", compactNumber(stats.activeListings), "bg-plum"],
           ].map(([label, value, tone]) => (
             <div key={label} className="relative min-w-[76px]">
               <p className="flex items-center gap-2">

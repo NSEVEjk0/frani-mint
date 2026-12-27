@@ -40,9 +40,16 @@ Frani Mint 1.0 delivers a complete Unicity-native collectibles studio and market
 - Website verifier and standalone command-line verifier.
 - Public registry key endpoint, health endpoint, and complete documentation.
 
+### Agent access
+
+- Machine-readable discovery manifest at `/api/agent` (`franimint-agent/1`) and plain-text guide at `/llms.txt`.
+- Rendered `/agents` guide with quickstart, capabilities, endpoint map, and offline verification example.
+- Agent-native `Agent assets` collection category for identities, capability packs, access rights, tool entitlements, data licenses, reputation badges, and service rights.
+- Homepage agent section, announcement-bar and footer links, sitemap entry, and `docs/AGENTS.md`.
+
 ### Experience
 
-- Editorial gallery design system with responsive layouts, accessibility, and reduced-motion support.
+- Sunlit cream gallery design system with warm paper surfaces, bronze and gold accents, watercolour aurora washes, and responsive layouts, accessibility, and reduced-motion support.
 - Dynamic metadata, Open Graph images, sitemap, robots, and PWA manifest.
 - Verified launch studio with three curated collections, sixteen works, and eleven listings.
 - Automated test suite covering money, auth, minting, certificates, sales, offers, and auctions.
@@ -57,6 +64,7 @@ These items are priorities before any mainnet value or high public traffic.
 4. **Moderation and reporting.** User reporting, operator takedown workflows that preserve certificate consistency, and a transparent policy for verified studios.
 5. **Scheduled maintenance worker.** Move auction settlement, expiry, and notification dispatch to a cron/queue for deterministic behaviour at scale, while keeping the lazy path as a fallback.
 6. **Observability.** Structured request logs, error tracking, metrics for order confirmation states, and alerting on stuck checkouts or failed registry signatures.
+7. **Agent SDK and event feed.** Publish TypeScript and Python SDKs that wrap the challenge, manifest, listing, bid, and receipt signing flows, plus webhook notifications and a signed event feed so agents can react to new works, bids, and settlements without polling.
 
 ## 3. Product expansion
 
