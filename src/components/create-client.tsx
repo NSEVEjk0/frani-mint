@@ -32,7 +32,7 @@ import {
 } from "@/lib/shared/constants";
 import { apiFetch } from "@/lib/client/api";
 import { processAndUploadImage, processImage, uploadProcessedImage, validateAnimationUrl, type ProcessedImage, type UploadedMedia } from "@/lib/client/media";
-import { HORDE_MODELS, submitHorde, waitForHorde } from "@/lib/aihorde";
+import { generateImage } from "@/lib/imagegen";
 import { useWallet } from "@/components/providers/wallet-provider";
 import { GenerativeArt } from "@/components/generative-art";
 import { NftMedia } from "@/components/nft-media";
@@ -100,7 +100,6 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [aiPrompt, setAiPrompt] = useState("");
-  const [aiModel, setAiModel] = useState<string>(HORDE_MODELS[0]);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiStatus, setAiStatus] = useState("");
 
@@ -121,6 +120,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
   const fileRef = useRef<HTMLInputElement | null>(null);
   const posterRef = useRef<HTMLInputElement | null>(null);
   const aiRunRef = useRef(0);
+  const aiAbortRef = useRef<AbortController | null>(null);
 
   const connected = wallet?.status === "connected";
   const locked = wallet?.status === "locked";
@@ -178,6 +178,8 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
 
   function cancelAiRun() {
     aiRunRef.current += 1;
+    aiAbortRef.current?.abort();
+    aiAbortRef.current = null;
     setAiBusy(false);
     setAiStatus("");
   }
@@ -257,20 +259,16 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
     }
     setError("");
     const run = ++aiRunRef.current;
+    aiAbortRef.current?.abort();
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
     setAiBusy(true);
-    setAiStatus("Queuing your request with AI Horde…");
+    setAiStatus("Creating your image with GPT Image 2…");
     try {
-      const { id } = await submitHorde(aiPrompt.trim(), aiModel);
-      if (run !== aiRunRef.current) return;
-      const dataUrl = await waitForHorde(id, (status) => {
-        if (run !== aiRunRef.current) return;
-        if (status.queue != null && status.queue > 0) setAiStatus(`Waiting in the Horde queue — position ${status.queue + 1}.`);
-        else if (status.processing) setAiStatus("A worker is painting your image now.");
-        else setAiStatus("Preparing your image…");
-      });
+      const { image: dataUrl } = await generateImage(aiPrompt.trim(), controller.signal);
       if (run !== aiRunRef.current) return;
       setAiStatus("Optimizing and storing the image…");
-      const file = await dataUrlToFile(dataUrl, "ai-artwork.jpg");
+      const file = await dataUrlToFile(dataUrl, "ai-artwork.webp");
       const image = await processImage(file);
       const uploaded = await uploadProcessedImage(image);
       if (run !== aiRunRef.current) return;
@@ -280,8 +278,10 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
       toast.success("AI image created and ready to mint.");
     } catch (err) {
       if (run !== aiRunRef.current) return;
+      if (err instanceof DOMException && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "The AI generation could not be completed.");
     } finally {
+      if (aiAbortRef.current === controller) aiAbortRef.current = null;
       if (run === aiRunRef.current) {
         setAiBusy(false);
         setAiStatus("");
@@ -667,7 +667,7 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                 <p className="eyebrow mb-2">Step two</p>
                 <h2 className="display text-3xl text-foreground">Prepare the artwork.</h2>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Create a deterministic generative composition, upload your own image, generate an image with AI Horde,
+                  Create a deterministic generative composition, upload your own image, generate an image through OpenRouter,
                   or link a piece of moving image or audio. Every choice records a media digest for the certificate.
                 </p>
 
@@ -834,31 +834,20 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                         maxLength={1000}
                       />
                     </div>
-                    <div className="flex flex-wrap items-end gap-3">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="ai-model" className="text-xs">Model</Label>
-                        <select
-                          id="ai-model"
-                          value={aiModel}
-                          onChange={(e) => setAiModel(e.target.value)}
-                          disabled={aiBusy}
-                          className="field h-10 min-w-[200px] appearance-none text-xs"
-                        >
-                          {HORDE_MODELS.map((model) => (
-                            <option key={model} value={model} className="bg-card">{model}</option>
-                          ))}
-                        </select>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-3">
                       <Button type="button" onClick={handleAiGenerate} disabled={aiBusy || !aiPrompt.trim()} className="gap-2">
                         {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
                         {aiBusy ? "Generating…" : "Generate image"}
                       </Button>
+                      <span className="text-[11px] leading-relaxed text-muted-foreground">
+                        GPT Image 2 · square 1:1 · usually finishes in about 15 seconds
+                      </span>
                     </div>
                     {aiBusy ? (
                       <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-background/40 px-4 py-3 text-xs text-muted-foreground">
                         <span className="flex items-center gap-3">
                           <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                          {aiStatus || "Working with AI Horde…"}
+                          {aiStatus || "Creating your image…"}
                         </span>
                         <button type="button" onClick={cancelAiRun} className="shrink-0 text-primary underline-offset-2 hover:underline">
                           Cancel
@@ -880,8 +869,8 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
                       </div>
                     ) : null}
                     <p className="text-[11px] leading-relaxed text-muted-foreground">
-                      AI Horde is a free, community-powered network. Queues can take a few minutes. Generated images are
-                      reviewed by you before anything is minted; minting is always an explicit action.
+                      Images are generated through OpenRouter using GPT Image 2 at low quality, so there is no external
+                      queue to wait in. Review the result before continuing; minting is always an explicit action.
                     </p>
                   </div>
                 ) : null}

@@ -9,7 +9,7 @@ This runbook covers the day-to-day operation of a Frani Mint deployment: health 
 | Web application | Vercel | Pages, API routes, Open Graph, media delivery | Site unavailable |
 | Registry database | Turso (libSQL) | Accounts, catalogue, listings, orders, media, provenance | Reads fail; trades cannot complete |
 | Wallet API / gateway | Unicity testnet2 | UCT balance, minting, transfers | Balance unknown; checkout and faucet unavailable |
-| AI Horde | Community network | Optional image generation | AI creation option unavailable; other creation paths unaffected |
+| OpenRouter | Image generation API | Optional AI image generation | AI image option returns a clear error; other creation paths unaffected |
 | Nostr relays | Unicity testnet2 defaults | Wallet identity and approvals for Sphere Connect | Sphere Connect unavailable; browser wallet path unaffected |
 
 ## 2. Health checks

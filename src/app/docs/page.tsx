@@ -184,7 +184,7 @@ export default function DocsPage() {
             <p>
               The creation flow has four steps. First, choose the collection. Second, prepare the artwork: upload a
               JPEG, PNG, or WebP image, compose a deterministic generative piece from one of six series and six
-              palettes, generate an image through AI Horde, or link an externally hosted video or audio file. Third,
+              palettes, generate an image through OpenRouter using GPT Image 2, or link an externally hosted video or audio file. Third,
               add the title, description, edition size, and any custom traits. Fourth, review the manifest and sign it
               with your wallet.
             </p>

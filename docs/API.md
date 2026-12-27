@@ -11,7 +11,7 @@ The Frani Mint API is a set of JSON route handlers under `/api`. Public reads re
 | `fm_session` | `HttpOnly`, `SameSite=Lax`, `Secure` in production, 30 days | Signed session token containing the account chain public key. |
 | `fm_csrf` | readable by JavaScript, `SameSite=Lax`, 30 days | Double-submit CSRF token. |
 
-Every authenticated mutating request must send `x-fm-csrf` with the value of `fm_csrf`; `/api/auth/challenge`, `/api/auth/verify`, `/api/auth/logout`, `/api/verify`, and `/api/horde` are public or pre-session endpoints and do not require the token. Browser requests additionally send an `Origin` header that must match the configured app origin or request host.
+Every authenticated mutating request must send `x-fm-csrf` with the value of `fm_csrf`; `/api/auth/challenge`, `/api/auth/verify`, `/api/auth/logout`, and `/api/verify` are public or pre-session endpoints and do not require the token. `/api/image` requires a signed-in session and the CSRF header. Browser requests additionally send an `Origin` header that must match the configured app origin or request host.
 
 ### Error format
 
@@ -665,9 +665,11 @@ Public. Checks database connectivity and registry key availability.
 }
 ```
 
-### `POST /api/horde` and `GET /api/horde?id=…`
+### `POST /api/image`
 
-Public AI Horde proxy for optional image generation. `POST` accepts `{ prompt, model }`; `GET` polls status and returns either progress fields or a base64 data URL when complete. The anonymous key is used by default; `AI_HORDE_API_KEY` may be supplied for priority access. Requests are bounded by timeouts and prompt length limits.
+Authenticated image generation through OpenRouter using `openai/gpt-image-2` at low quality, square 1:1, WebP output. Requires a signed-in wallet session. Request: `{ "prompt": "..." }` up to 1,000 characters. Response: `{ "image": "data:image/webp;base64,...", "model": "openai/gpt-image-2", "quality": "low", "costUsd": 0.006 }`.
+
+The route applies hourly caps of 25 generations per account and 60 per IP address, logs the model and cost to `fm_image_generations`, and returns clear errors for missing configuration (`503`), exhausted OpenRouter credit (`503`), moderation rejections (`400`), rate limits (`429`), and upstream timeouts (`504`). `OPENROUTER_API_KEY` must be set on the server; it is never exposed to the browser. `OPENROUTER_IMAGE_QUALITY` may be set to `auto` instead of the default `low`.
 
 ### `GET /api/og`
 

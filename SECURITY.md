@@ -8,7 +8,7 @@ Frani Mint handles creator identity, collectible ownership, and UCT settlement f
 - Users control their own Unicity keys. The server never receives a mnemonic, private key, or wallet password.
 - The ownership ledger is a server-operated libSQL registry, not a layer-one token standard. Certificates make it auditable and tamper-evident, but the operator still controls writes.
 - The registry signing key is held in deployment environment variables. It cannot move user funds; it countersigns mints and transfers for provenance.
-- Third-party infrastructure (Vercel, Turso, Unicity wallet API/gateway, AI Horde) is trusted for availability and for its own integrity. A full compromise of Turso or the deployment environment would allow registry tampering within the limits described below.
+- Third-party infrastructure (Vercel, Turso, Unicity wallet API/gateway, OpenRouter) is trusted for availability and for its own integrity. A full compromise of Turso or the deployment environment would allow registry tampering within the limits described below.
 
 ## 2. Assets to protect
 
@@ -65,7 +65,7 @@ Frani Mint handles creator identity, collectible ownership, and UCT settlement f
 - **External URLs:** website and animation links must be `http` or `https`; video/audio render in native media elements and are not embedded as HTML.
 - **SQL:** all queries use parameter binding. Dynamic placeholders are generated from bounded arrays of identifiers or validated values.
 - **ID formats:** route and body IDs must match tight prefixes and lengths (`nft_`, `col_`, `lst_`, `off_`, `ord_`, `drf_`, `lsd_`).
-- **AI prompts:** bounded at 1,000 characters, sent to AI Horde with safety filters enabled. Users are warned not to include sensitive information.
+- **AI prompts:** bounded at 1,000 characters, sent to OpenRouter (GPT Image 2) only for signed-in wallet sessions, with provider safety filtering enabled and hourly per-account and per-IP generation caps. Users are warned not to include sensitive information.
 - **Generative rendering:** output is deterministic SVG generated from numeric seeds and allow-listed styles/palettes; no user markup enters the SVG.
 
 ## 7. Secret and data handling
@@ -82,10 +82,10 @@ Current controls are intentionally lightweight for a testnet launch: bounded pay
 
 Recommended before any high-traffic or mainnet deployment:
 
-- Edge rate limiting on `/api/auth/challenge`, `/api/auth/verify`, `/api/media`, `/api/offers`, `/api/horde`, and `/api/nfts/prepare`.
+- Edge rate limiting on `/api/auth/challenge`, `/api/auth/verify`, `/api/media`, `/api/offers`, `/api/image`, and `/api/nfts/prepare`.
 - Per-account quotas for pending offers, active listings, and media storage.
 - Moderation tooling for reported content and collection verification.
-- A global circuit breaker for AI Horde and outbound wallet RPC calls.
+- A global circuit breaker for OpenRouter image generation and outbound wallet RPC calls.
 
 ## 9. Known limitations
 

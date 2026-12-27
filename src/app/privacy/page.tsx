@@ -42,7 +42,7 @@ const SECTIONS = [
   {
     title: "5. Service providers and storage",
     body: [
-      "Frani Mint is hosted on Vercel and uses Turso (libSQL) for its registry database. Uploaded images are stored as content-addressed records in that database and served through the application. Unicity wallet operations use the Unicity testnet2 gateway and wallet API. AI image generation, when you choose it, sends your prompt to the community-operated AI Horde network; do not include personal or sensitive information in prompts.",
+      "Frani Mint is hosted on Vercel and uses Turso (libSQL) for its registry database. Uploaded images are stored as content-addressed records in that database and served through the application. Unicity wallet operations use the Unicity testnet2 gateway and wallet API. AI image generation, when you choose it, sends your prompt and basic request metadata to OpenRouter, which routes the request to OpenAI's GPT Image 2 model; do not include personal or sensitive information in prompts.",
       "These providers process data on our behalf under their own terms and privacy practices. Data may be processed in regions outside your own.",
     ],
   },

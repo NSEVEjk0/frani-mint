@@ -450,4 +450,15 @@ CREATE TABLE IF NOT EXISTS fm_favorites (
   PRIMARY KEY (account_pubkey, nft_id)
 );
 CREATE INDEX IF NOT EXISTS idx_fm_favorites_nft ON fm_favorites(nft_id);
+
+CREATE TABLE IF NOT EXISTS fm_image_generations (
+  id TEXT PRIMARY KEY,
+  account_pubkey TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  model TEXT NOT NULL,
+  cost_usd REAL NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_fm_image_generations_account ON fm_image_generations(account_pubkey, created_at);
+CREATE INDEX IF NOT EXISTS idx_fm_image_generations_ip ON fm_image_generations(ip_hash, created_at);
 `;

@@ -29,7 +29,7 @@ The marketplace is organized around works rather than noise. The home page opens
 The studio wizard publishes work in four deliberate steps:
 
 1. **Collection** — choose an existing collection or create one with a name, story, category, imagery, and a royalty between 0% and 15%.
-2. **Artwork** — upload a JPEG, PNG, or WebP image (downscaled and re-encoded in the browser), compose a deterministic generative piece from six series and six palettes, generate an image through AI Horde, or link a hosted video or audio file with an optional poster.
+2. **Artwork** — upload a JPEG, PNG, or WebP image (downscaled and re-encoded in the browser), compose a deterministic generative piece from six series and six palettes, generate an image through OpenRouter using GPT Image 2, or link a hosted video or audio file with an optional poster.
 3. **Details** — set the title, permanent description, edition size (1–50), and up to twelve custom traits.
 4. **Publish** — review the manifest, sign it with your Unicity wallet, and receive countersigned token records.
 
@@ -189,7 +189,8 @@ The registry public key is derived from `REGISTRY_SIGNING_KEY` and served at `/a
 | `PLATFORM_FEE_BPS` | No | Optional marketplace fee in basis points (0–500). Launch configuration is 0. |
 | `PLATFORM_FEE_ADDRESS` | If fee > 0 | Unicity DIRECT address that receives the platform fee leg. |
 | `SEED_MNEMONIC` | Seed only | Recovery phrase for the official launch wallet used by `scripts/seed.ts`. Never expose it to the browser. |
-| `AI_HORDE_API_KEY` | No | Optional AI Horde key for faster generation. Anonymous access works for community models. |
+| `OPENROUTER_API_KEY` | For AI image generation | Server-side OpenRouter key used by `/api/image` for GPT Image 2. Without it, the AI image option is unavailable and upload, generative, video, and audio paths still work. |
+| `OPENROUTER_IMAGE_QUALITY` | No | `low` by default for predictable cost; `auto` lets OpenRouter choose quality. High quality is not used by default because it costs several times more per image. |
 
 ---
 

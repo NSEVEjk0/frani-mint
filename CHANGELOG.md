@@ -24,7 +24,7 @@ The first complete release of Frani Mint: a self-custodial studio and marketplac
 - Collection creation and editing with story, category, cover, mark, website, X handle, and creator royalty between 0% and 15%.
 - Uploaded image pipeline: browser downscale to 1600 px, WebP/JPEG encoding, blur placeholder, server magic-byte validation, 3 MB cap, content-addressed storage, and immutable media delivery.
 - Deterministic generative art studio with six series (Meridian, Strata, Aperture, Bloom, Signal, Obsidian) and six palettes, live preview, seeds, and per-edition derived traits.
-- AI Horde image generation through a server proxy, and externally hosted video and audio support with posters.
+- GPT Image 2 image generation through OpenRouter at low quality and square 1:1 output, replacing the previous external queue. Generation requires a signed-in wallet session, applies hourly per-account and per-IP caps, and logs cost to the registry database. Externally hosted video and audio with posters remain supported.
 - Numbered editions up to 50 copies, unique token IDs, edition traits, and per-copy generative seeds.
 - Signed creator manifests, master and per-token metadata digests, and countersigned mint transfers.
 - Creator studio dashboard with portfolio floor, sales, royalties, listings, offers, orders, collections, saved works, and activity.

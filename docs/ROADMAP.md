@@ -18,7 +18,7 @@ Frani Mint 1.0 delivers a complete Unicity-native collectibles studio and market
 - Four-step creation wizard: collection, artwork, details, review and sign.
 - Uploaded images with client compression, blur placeholders, and content-addressed storage.
 - Deterministic generative studio with six series and six palettes; unique seeds and traits per edition.
-- AI Horde image generation and externally hosted video/audio with posters.
+- GPT Image 2 image generation through OpenRouter with wallet session requirements and hourly per-account and per-IP caps, plus externally hosted video/audio with posters.
 - Numbered editions up to 50, custom traits, automatic generative traits, signed manifests, and countersigned mints.
 - Collection trait facets, floor, volume, owners, listed counts, and activity.
 

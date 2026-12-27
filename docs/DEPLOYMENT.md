@@ -48,7 +48,8 @@ Set these in Vercel Project Settings → Environment Variables for Production (a
 | `PLATFORM_FEE_BPS` | `0` |
 | `PLATFORM_FEE_ADDRESS` | leave unset while fee is 0 |
 | `NEXT_PUBLIC_UNICITY_ORACLE_KEY` | optional; defaults to the public testnet2 key |
-| `AI_HORDE_API_KEY` | optional |
+| `OPENROUTER_API_KEY` | required for AI image generation |
+| `OPENROUTER_IMAGE_QUALITY` | optional; defaults to `low` |
 
 With the Vercel CLI:
 
