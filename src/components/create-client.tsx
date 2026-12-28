@@ -184,6 +184,11 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
     setAiStatus("");
   }
 
+  function handleBack() {
+    if (typeof window !== "undefined" && window.history.length > 1) router.back();
+    else router.push("/studio");
+  }
+
   function chooseSource(next: ArtSource) {
     if (aiBusy) cancelAiRun();
     if (next !== source && (next === "upload" || next === "ai")) {
@@ -522,6 +527,14 @@ export function CreateClient({ initialCollectionId }: { initialCollectionId?: st
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+      <button
+        type="button"
+        onClick={handleBack}
+        disabled={publishing}
+        className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/50 px-3.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/[0.05] hover:text-foreground disabled:opacity-50"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> Back
+      </button>
       <div className="mb-8 flex flex-col gap-4 border-b border-border/60 pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-3 inline-flex items-center gap-2.5">
